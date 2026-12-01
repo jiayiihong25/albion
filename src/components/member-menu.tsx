@@ -6,7 +6,7 @@ import type { Roommate } from "@/lib/types";
 import { Avatar } from "@/app/dishes/avatar";
 import styles from "./member-menu.module.css";
 
-export function MemberMenu({ member }: { member: Roommate }) {
+export function MemberMenu({ member, layout = "inline" }: { member: Roommate; layout?: "inline" | "mobile" }) {
   const supabase = useMemo(() => createClient(), []);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -23,8 +23,14 @@ export function MemberMenu({ member }: { member: Roommate }) {
     }
   }
   return (
-    <div className={styles.menu}>
-      <div className={styles.identity}><Avatar name={member.name} /><span>{member.name}</span></div>
+    <div className={layout === "mobile" ? `${styles.menu} ${styles.mobile}` : styles.menu}>
+      <div className={styles.identity}>
+        <Avatar name={member.name} />
+        <div className={styles.identityText}>
+          <span>{member.name}</span>
+          {layout === "mobile" && <small>Signed in</small>}
+        </div>
+      </div>
       <button type="button" onClick={() => void signOut()} disabled={pending}>{pending ? "Signing out…" : "Sign out"}</button>
       {error && <span className={styles.error} role="alert">{error}</span>}
     </div>

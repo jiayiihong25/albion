@@ -26,9 +26,6 @@
 .recentEmpty { font-size: 12px; color: var(--muted); margin-top: 12px; }
 .recentPhoto { max-width: 360px; margin-top: 4px; }
 
-/* On phones the check-in comes first; the dish page leads with its leaderboard. */
-@media (max-width: 760px) { .sidebarLast { order: 1 !important; } }
-
 /* Garbage Day (38 Albion St · London Zone B1) */
 .garbageDayBlock { margin-bottom: 36px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
 .liveCard { border-color: #9dc290 !important; background: linear-gradient(180deg, #f6faf1 0%, #fffef9 100%) !important; }
@@ -80,3 +77,26 @@
 .sectionDivider { margin-bottom: 14px; }
 .sectionDivider h2 { font-size: 16px; font-weight: 550; letter-spacing: -.3px; margin-top: 4px; }
 
+/* On phones the check-in comes first; the dish page leads with its leaderboard. */
+@media (max-width: 760px) {
+  .sidebarLast { order: 1 !important; }
+  .todayBins, .contributorsBox { max-width: 100%; }
+  .todayBins li { padding: 12px 14px; font-size: 13px; }
+  .todayBins small { font-size: 11px; }
+  .binOption { padding: 14px; min-height: 52px; border-radius: 11px; }
+  .binOption strong { font-size: 14px; }
+  .binOption small { font-size: 11px; }
+  .recentRow { font-size: 13px; }
+  .recentRow small { font-size: 11px; }
+  .recentRow button {
+    font-size: 12px;
+    font-weight: 550;
+    text-decoration: none;
+    border: 1px solid #dce0d3;
+    border-radius: 8px;
+    background: #fffef9;
+    padding: 8px 12px;
+    min-height: 36px;
+  }
+  .recentPhoto { max-width: 100%; }
+}
