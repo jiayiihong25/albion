@@ -121,7 +121,7 @@ export default function FridgeInventory({ member }: { member: Roommate }) {
     : items.length ? "Everything’s fresh." : "The fridge is bare.";
   const detail = useSoon.length
     ? useSoon.slice(0, 4).map((item) => `${item.icon ?? ""} ${item.name} (${expiryLabel(item.expires_at, today, item.expiry_source === "estimated")})`).join(" · ") + (useSoon.length > 4 ? ` · +${useSoon.length - 4} more` : "")
-    : items.length ? "Nothing needs rescuing. Tap a door to look inside." : "Back from the store? Paste the receipt email to stock it.";
+    : items.length ? "" : "Paste a receipt email or add items.";
 
   return (
     <MotionConfig reducedMotion="user">
@@ -131,12 +131,11 @@ export default function FridgeInventory({ member }: { member: Roommate }) {
           <HouseNav member={member} section="fridge" />
 
           <header className={shell.header}>
-            <div><p className={shell.eyebrow}>KEEP IT FRESH, WASTE LESS</p><h1>The fridge<span>.</span></h1><p className={shell.subtitle}>Stock it after a grocery run. Eat what’s about to turn. Tap a door to look inside.</p></div>
-            <span className={shell.houseTag}><span /> ONE FRIDGE. SIX APPETITES.</span>
+            <div><h1>The fridge<span>.</span></h1></div>
           </header>
 
           <section className={styles.banner} aria-label="What to eat soon">
-            <div className={styles.bannerIntro}><HouseArt name="fridge" size={84} className={styles.bannerArt} /><div style={{ minWidth: 0 }}><p className={styles.smallLabel}>USE IT UP</p><h2>{headline}</h2><p>{detail}</p></div></div>
+            <div className={styles.bannerIntro}><HouseArt name="fridge" size={84} className={styles.bannerArt} /><div style={{ minWidth: 0 }}><h2>{headline}</h2>{detail && <p>{detail}</p>}</div></div>
             <div className={styles.bannerActions}>
               {useSoon.length > 0 && view === "fridge" && <button type="button" className={styles.secondaryButton} onClick={showUseSoon}>Show me</button>}
               <button type="button" className={styles.secondaryButton} onClick={() => setSheet({ kind: "add" })} disabled={!fridge.data}>＋ Add item</button>
@@ -149,11 +148,11 @@ export default function FridgeInventory({ member }: { member: Roommate }) {
             : fridge.error ? <div className={styles.errorBanner} role="alert"><strong>Something went wrong</strong><p>{fridge.error}</p><button type="button" onClick={fridge.retry}>Try again</button></div> : null}
 
           <div className={styles.toolbar}>
-            <div><p className={styles.eyebrow}>{items.length} THING{items.length === 1 ? "" : "S"} IN THE HOUSE</p><h2>{view === "fridge" ? "Have a look inside" : "Everything, listed"}</h2></div>
+            <div><h2>{items.length} item{items.length === 1 ? "" : "s"}</h2></div>
             <div className={styles.toolbarEnd}>
               <div className={styles.viewSwitch} role="group" aria-label="View">
-                <button type="button" aria-pressed={view === "fridge"} onClick={() => saveView("fridge")}>Fridge view</button>
-                <button type="button" aria-pressed={view === "list"} onClick={() => saveView("list")}>List view</button>
+                <button type="button" aria-pressed={view === "fridge"} onClick={() => saveView("fridge")}>Fridge</button>
+                <button type="button" aria-pressed={view === "list"} onClick={() => saveView("list")}>List</button>
               </div>
               <div className={styles.legend}><span><i className={styles.dotFresh} /> Fresh</span><span><i className={styles.dotSoon} /> Use soon</span><span><i className={styles.dotGone} /> Today / expired</span><span>~ estimated</span></div>
             </div>
@@ -165,12 +164,12 @@ export default function FridgeInventory({ member }: { member: Roommate }) {
                 onSelect={(item) => setSheet({ kind: "item", id: item.id })} onShowUseSoon={showUseSoon} onImport={() => setSheet({ kind: "import" })} onAdd={() => setSheet({ kind: "add" })} />
             : <ListView items={items} useSoon={useSoon} today={today} nameFor={fridge.nameFor} onSelect={(item) => setSheet({ kind: "item", id: item.id })} onFinish={(item) => void finish(item)} />}
 
-          <footer className={shell.footer}><span>Good housemates finish the leftovers.</span><span>Best-before dates marked ~ are rough guesses · House time · Toronto</span></footer>
+          <footer className={shell.footer}><span>Best-before dates marked ~ are estimates · House time · Toronto</span></footer>
         </div>
 
         <AnimatePresence>
           {selected && fridge.data && <ItemSheet key={selected.id} item={selected} today={today} defaults={fridge.data.defaults} addedBy={fridge.nameFor(selected.added_by)} onClose={() => setSheet(null)} onSave={(changes) => fridge.updateItem(selected.id, changes)} onFinish={() => void finish(selected)} />}
-          {sheet?.kind === "add" && fridge.data && <AddSheet key="add" today={today} defaults={fridge.data.defaults} memberName={member.name} onClose={() => setSheet(null)} onAdd={addOne} />}
+          {sheet?.kind === "add" && fridge.data && <AddSheet key="add" today={today} defaults={fridge.data.defaults} onClose={() => setSheet(null)} onAdd={addOne} />}
           {sheet?.kind === "import" && fridge.data && <ImportSheet key="import" today={today} defaults={fridge.data.defaults} memberName={member.name} onClose={() => setSheet(null)} onSave={importItems} />}
         </AnimatePresence>
 

@@ -13,11 +13,11 @@ export default async function SnipesPage({ searchParams }: PageProps<"/snipes">)
       <div className={shell.shell}>
         <HouseNav member={member} section="snipes" />
         <header className={shell.header}>
-          <div><p className={shell.eyebrow}>LEFT IN THE SINK</p><h1>Dish snipes<span>.</span></h1><p className={shell.subtitle}>Spot a crusty bowl, snap it, tag whose it is. It costs them a point unless the house lets it go.</p></div>
+          <div><h1>Dish snipes<span>.</span></h1><p className={shell.subtitle}>Tag a dish left in the sink. −1 point unless cleaned up or voted not guilty.</p></div>
           <span className={shell.houseTag}><span /> NO SCORES FOR SNIPERS</span>
         </header>
         <SnipeBoard member={member} initialPerson={initialPerson} />
-        <footer className={shell.footer}><span>Judge the dish, not the person.</span><span>House time · Toronto</span></footer>
+        <footer className={shell.footer}><span>House time · Toronto</span></footer>
       </div>
     </main>
   );

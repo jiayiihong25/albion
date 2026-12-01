@@ -7,8 +7,8 @@ export const PHOTO_TYPES: Record<string, string> = {
 
 export function validatePhoto(file: Pick<File, "type" | "size">): string | null {
   if (!Object.hasOwn(PHOTO_TYPES, file.type)) return "Choose a JPG, PNG, WebP, AVIF, or GIF photo.";
-  if (file.size === 0) return "That photo is empty. Choose another photo.";
-  if (file.size > 20 * 1024 * 1024) return "That photo is a little big. Choose one under 20 MB.";
+  if (file.size === 0) return "That file is empty. Choose another.";
+  if (file.size > 20 * 1024 * 1024) return "Photo must be under 20 MB.";
   return null;
 }
 

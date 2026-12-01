@@ -12,7 +12,7 @@ export async function updatePassword(_previous: ResetPasswordState, formData: Fo
   const password = formData.get("password");
   const problem = newPasswordProblem(password);
   if (problem) return { error: problem };
-  if (formData.get("confirm") !== password) return { error: "Those passwords don’t match. Type the same one twice." };
+  if (formData.get("confirm") !== password) return { error: "Passwords don’t match." };
 
   try {
     const supabase = await createClient();

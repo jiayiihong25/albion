@@ -128,7 +128,7 @@ export function SnipeBoard({ member, initialPerson }: { member: Roommate; initia
         : feed?.needsMigration ? <div className={dishes.errorBanner} role="status"><strong>One quick setup step</strong><p>Run <code>supabase/migrations/0011_dish_snipes.sql</code> in your project’s Supabase SQL editor to turn on snipes.</p><button type="button" onClick={refresh}>I’ve run it — reconnect</button></div>
         : feed?.error ? <div className={dishes.errorBanner} role="alert"><strong>Snipes couldn’t load</strong><p>{feed.error}</p><button type="button" onClick={refresh}>Try again</button></div>
         : !feed ? <p className={styles.empty} role="status">Loading snipes…</p>
-        : shown.length === 0 ? <p className={styles.empty}>{tab === "mine" ? "Nobody’s sniped you. The sink is at peace 🕊️" : tab === "court" ? "Nothing to vote on. Snipe court is in recess." : person ? `No snipes on ${person} lately.` : "No snipes yet. The sink is at peace 🕊️"}</p>
+        : shown.length === 0 ? <p className={styles.empty}>{tab === "mine" ? "Nobody’s sniped you." : tab === "court" ? "Nothing to vote on." : person ? `No snipes on ${person} lately.` : "No snipes yet."}</p>
         : <ul className={styles.cards}>
           {shown.map((snipe) => <SnipeCard key={snipe.id} snipe={snipe} member={member} today={today} nameOf={nameOf} fresh={fresh.has(snipe.id)} courtOnly={tab === "court"} onChanged={changed} />)}
         </ul>}
@@ -196,7 +196,7 @@ function SnipeCard({ snipe, member, today, nameOf, fresh, courtOnly, onChanged }
           </div>
         </div>
         {snipe.note && <p className={styles.noteText}>“{snipe.note}”</p>}
-        {snipe.withdrawn && <p className={styles.state}>Withdrawn by the sender. No points taken.</p>}
+        {snipe.withdrawn && <p className={styles.state}>Withdrawn. No points lost.</p>}
 
         {!snipe.withdrawn && shown.map((target) => {
           const me = target.roommate_id === member.id;
@@ -238,9 +238,9 @@ function statusLine(target: DishSnipeTarget, name: string, me: boolean, snipe: D
       const mine = target.my_vote === null ? "" : ` · you voted ${target.my_vote ? "guilty" : "not guilty"}`;
       return `${me ? "Not cleaned up in time" : `${name} didn’t clean it up`}. The house is voting · ${votes}${left ? ` · ${left}` : ""}${mine}`;
     }
-    case "cleaned": return "Cleaned up ✨ Snipe erased.";
+    case "cleaned": return "Cleaned up.";
     case "guilty": return `Guilty: −1 for ${me ? "you" : name}.`;
-    case "not_guilty": return `Not guilty: no points lost 🎉`;
+    case "not_guilty": return "Not guilty.";
     case "withdrawn": return "Withdrawn.";
   }
 }
@@ -264,6 +264,6 @@ function SnipePhoto({ path, deleted, label }: { path: string | null; deleted: bo
   }, [supabase, path]);
 
   if (!path) return <div className={styles.photo}><span>{deleted ? "Photo cleared after 7 days 🧽" : "No photo"}</span></div>;
-  if (!current?.url) return <div className={styles.photo}><span>{current?.error ? "The photo couldn’t load." : "Loading the evidence…"}</span></div>;
+  if (!current?.url) return <div className={styles.photo}><span>{current?.error ? "The photo couldn’t load." : "Loading photo…"}</span></div>;
   return <a className={styles.photo} href={current.url} target="_blank" rel="noreferrer"><Image src={current.url} alt={label} width={480} height={360} unoptimized /><span className={styles.photoLabel}>{label}</span></a>;
 }

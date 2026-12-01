@@ -91,7 +91,7 @@ export function FridgeScene(props: SceneProps) {
 
       <div className={styles.stageSide}>
         <section className={styles.cabinetWrap} aria-label="Pantry">
-          <div className={styles.sideTitle}><h3>Pantry</h3><span>{plural(count("pantry"), "item")} · dry goods &amp; counter fruit</span></div>
+          <div className={styles.sideTitle}><h3>Pantry</h3><span>{plural(count("pantry"), "item")}</span></div>
           <div className={styles.cabinet}>
             <div className={styles.cabinetInterior} inert={!open.pantry}>
               {house.pantry.rows.map((_, i) => shelf(house.pantry, i, "pantry", styles.woodShelf))}
@@ -104,7 +104,7 @@ export function FridgeScene(props: SceneProps) {
               </motion.div>
             ))}
           </div>
-          {open.pantry && <p style={{ textAlign: "right", marginTop: 8 }}><button type="button" className={styles.textButton} onClick={() => onToggle("pantry")}>Close the pantry</button></p>}
+          {open.pantry && <p style={{ textAlign: "right", marginTop: 8 }}><button type="button" className={styles.textButton} onClick={() => onToggle("pantry")}>Close</button></p>}
         </section>
 
         <section aria-label="Household supplies">
@@ -152,7 +152,7 @@ function DoorDisplay({ useSoon, today, clock, total, activity, onShowUseSoon, on
       <button type="button" className={styles.ticker} onClick={onShowUseSoon} disabled={!useSoon.length} aria-label={useSoon.length ? `Use soon: ${ticker.join(", ")}. Show me.` : "Nothing needs eating soon"}>
         {activity ? <span key={activity.id} className={styles.flash} role="status">{activity.text}</span>
           : useSoon.length ? <span className={styles.tickerTrack} style={{ "--ticker-duration": `${Math.max(10, ticker.join("").length * .28)}s` } as CSSProperties} aria-hidden="true">{ticker.map((text, i) => <span key={i}>{text}</span>)}</span>
-          : <span className={styles.tickerCalm} aria-hidden="true">ALL FRESH ✓ NOTHING TO RUSH</span>}
+          : <span className={styles.tickerCalm} aria-hidden="true">ALL FRESH ✓</span>}
       </button>
       <div className={styles.displayActions}>
         <button type="button" className={styles.displayButton} onClick={onImport}>⇣ GROCERY RUN</button>

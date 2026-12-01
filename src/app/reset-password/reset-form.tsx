@@ -14,7 +14,7 @@ export function ResetPasswordForm({ email }: { email: string }) {
       <input type="hidden" name="username" value={email} autoComplete="username" />
       <div className={styles.passwordLabel}>
         <label htmlFor="new-password">New password</label>
-        <button type="button" onClick={() => setShowPassword((value) => !value)} aria-pressed={showPassword} disabled={pending}>{showPassword ? "Hide" : "Show"} passwords</button>
+        <button type="button" onClick={() => setShowPassword((value) => !value)} aria-pressed={showPassword} aria-label={showPassword ? "Hide passwords" : "Show passwords"} disabled={pending}>{showPassword ? "Hide" : "Show"}</button>
       </div>
       <input id="new-password" name="password" type={type} autoComplete="new-password" minLength={8} required disabled={pending} aria-describedby="new-password-hint reset-error" />
       <p id="new-password-hint" className={styles.hint}>At least 8 characters.</p>

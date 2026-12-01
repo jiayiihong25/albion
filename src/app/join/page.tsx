@@ -30,11 +30,10 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         <div className={styles.joinContent}>
           <section className={styles.card} aria-labelledby="join-heading">
             <div className={styles.doorArt}><HouseArt name="house" size={88} /></div>
-            <p className={styles.eyebrow}>ONE LAST STEP</p>
             <h2 id="join-heading">Who are you?</h2>
             {error ? <p className={styles.cardIntro}>Joining isn’t set up yet. Ask Kevin to finish the house setup, then come back.</p>
               : spots.length ? <>
-                <p className={styles.cardIntro}>Pick your name and enter the house code from the group chat. Once you’re in, the account is yours for good.</p>
+                <p className={styles.cardIntro}>Enter the house code from the group chat. Once claimed, this account is permanently yours.</p>
                 <JoinForm next={next} spots={spots} />
               </>
                 : <p className={styles.cardIntro}>All six housemates already have accounts. If one of them should be you, ask Kevin to sort it out.</p>}
@@ -43,7 +42,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
             </form>
           </section>
         </div>
-        <footer className={styles.footer}><span>A little more together.</span><span>Made for the Albion house.</span></footer>
+        <footer className={styles.footer}><span>Made for the Albion house.</span></footer>
       </div>
     </main>
   );

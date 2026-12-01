@@ -21,16 +21,15 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
 
   if (!hasToken) {
     return (
-      <AuthCard eyebrow="LINK EXPIRED" heading="Let’s try that again.">
-        <p className={styles.cardIntro}>This reset link is missing its code. Request a fresh one from the login page.</p>
+      <AuthCard heading="Invalid reset link.">
+        <p className={styles.cardIntro}>This reset link is incomplete.</p>
         <p className={styles.switchMode}><Link href="/forgot-password">Send me a new link</Link></p>
       </AuthCard>
     );
   }
 
   return (
-    <AuthCard eyebrow="ALMOST BACK IN" heading="Reset your password.">
-      <p className={styles.cardIntro}>Press the button to continue. You&apos;ll choose a new password next.</p>
+    <AuthCard heading="Reset your password.">
       <form action={confirmRecovery} className={styles.form}>
         {tokenHash ? <input type="hidden" name="token_hash" value={tokenHash} /> : <input type="hidden" name="code" value={code} />}
         <ConfirmButton />

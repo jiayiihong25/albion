@@ -168,7 +168,7 @@ export default function BinRuns({ member }: { member: Roommate }) {
       <div className={shell.shell}>
         <HouseNav member={member} section="garbage" />
         <header className={shell.header}>
-          <div><p className={shell.eyebrow}>GARBAGE DAY &amp; BIN RUNS</p><h1>Bins &amp; curb night<span>.</span></h1><p className={shell.subtitle}>Curbside pickup for 38 Albion St (night-before check-ins: +4 solo or +2 each split) plus daily kitchen bin runs (+{BIN_RUN_POINTS} pts).</p></div>
+          <div><h1>Bins &amp; curb night<span>.</span></h1><p className={shell.subtitle}>Curbside pickup for 38 Albion St (+4 solo or +2 each split) plus daily kitchen bin runs (+{BIN_RUN_POINTS} pts).</p></div>
           <span className={shell.houseTag}><span /> ZONE B1 · LONDON ON</span>
         </header>
 
@@ -193,10 +193,9 @@ export default function BinRuns({ member }: { member: Roommate }) {
             <div className={styles.notice} role="status" aria-live="polite">{notice}</div>
             <section className={styles.checkIn} aria-labelledby="bin-run-heading" aria-busy={isSupabaseConfigured && !data}>
               <div className={styles.checkInDetails}>
-                <p className={styles.eyebrow}>ANYONE, ANY DAY</p>
                 <h2 id="bin-run-heading">{ready && !openBins.length ? "Both bins are out today." : "Is a bin full?"}</h2>
                 <p className={styles.selectedDate}><HouseArt name="calendar" size={25} />{today ? formatCalendarDate(today, { weekday: "long", month: "long", day: "numeric" }) : "Today"}</p>
-                <p className={styles.checkInCopy}>Don’t leave it sitting there. Tie it off, take it to the outside bin, and snap a photo of it going in. Whoever takes a bin out first each day gets the points. This is separate from collection day.</p>
+                <p className={styles.checkInCopy}>First run per bin each day earns +{BIN_RUN_POINTS} points. Separate from collection day.</p>
                 <ul className={own.todayBins} aria-label="Today’s bins">
                   {KINDS.map((kind) => {
                     const run = todayRuns.get(kind);
@@ -211,19 +210,19 @@ export default function BinRuns({ member }: { member: Roommate }) {
               </div>
 
               <div className={styles.checkInAction}>
-                {ready && !chosen ? <div className={styles.completedPanel}><span className={styles.bigCheck}><HouseArt name="clean-sink" size={128} /></span><span className={styles.eyebrow}>ALL CLEAR</span><h3>Nothing left to take out.</h3><p>Garbage and compost both went out today.<br />The next bin run opens tomorrow.</p></div>
+                {ready && !chosen ? <div className={styles.completedPanel}><span className={styles.bigCheck}><HouseArt name="clean-sink" size={128} /></span><h3>Done for today.</h3><p>Opens again tomorrow.</p></div>
                   : <form onSubmit={submit} className={styles.form}>
-                    <div className={styles.formHeading}><h3>Took a bin out</h3><span>PHOTO REQUIRED</span></div>
+                    <div className={styles.formHeading}><h3>Took a bin out</h3></div>
                     <div className={own.binChoice} role="group" aria-label="Which bin?">
                       {KINDS.map((kind) => <button key={kind} type="button" className={own.binOption} aria-pressed={chosen === kind} disabled={saving || !ready || todayRuns.has(kind)} onClick={() => setBin(kind)}>
                         <span className={own.binIcon} aria-hidden="true">{BINS[kind].icon}</span>
                         <strong>{BINS[kind].label}</strong>
-                        <small>{todayRuns.has(kind) ? "Already out today" : BINS[kind].hint}</small>
+                        {todayRuns.has(kind) && <small>Already out today</small>}
                       </button>)}
                     </div>
                     <input ref={fileInput} id="bin-run-photo" className={styles.fileInput} type="file" accept={Object.keys(PHOTO_TYPES).join(",")} disabled={saving || !ready} onChange={(event) => void attachPhoto(event)} aria-label="Attach a photo of the bin going out" aria-describedby="bin-photo-hint bin-photo-error" />
                     {photo ? <div className={styles.photoPreview}><Image src={photo.url} alt="Your attached photo of the bin run" width={640} height={360} unoptimized /><div><span> Photo ready</span><button type="button" disabled={saving} onClick={() => fileInput.current?.click()}>Replace</button><button type="button" disabled={saving} aria-label="Remove attached photo" onClick={clearPhoto}>Remove</button></div></div>
-                      : <label htmlFor="bin-run-photo" className={`${styles.photoDrop} ${!ready ? styles.photoDisabled : ""}`}><HouseArt name="camera" size={72} /><strong>{checkingPhoto ? "Getting your photo ready…" : "Add a photo of it going in the outside bin"}</strong><span>Take a photo or choose from your library</span><small id="bin-photo-hint">JPG, PNG, WebP, AVIF, GIF · up to 20 MB</small></label>}
+                      : <label htmlFor="bin-run-photo" className={`${styles.photoDrop} ${!ready ? styles.photoDisabled : ""}`}><HouseArt name="camera" size={72} /><strong>{checkingPhoto ? "Getting your photo ready…" : "Add a photo of it going in the outside bin"}</strong><small id="bin-photo-hint">JPG, PNG, WebP, AVIF, GIF · up to 20 MB</small></label>}
                     <p id="bin-photo-error" className={styles.formError} role={formError ? "alert" : undefined}>{formError}</p>
                     <button type="submit" className={styles.submitButton} disabled={!ready || !photo || !chosen || saving || checkingPhoto}>{saving ? saveStage === "uploading" ? "Uploading your photo…" : "Saving your bin run…" : chosen ? `${BINS[chosen].label} is out · +${BIN_RUN_POINTS}` : "Bin is out"}</button>
                     <p className={styles.formFootnote}>{!ready ? "Bin runs open once the house is connected." : `Checking in as ${member.name}. One garbage and one compost run count per day.`}</p>
@@ -232,9 +231,8 @@ export default function BinRuns({ member }: { member: Roommate }) {
             </section>
 
             <section className={own.recent} aria-labelledby="recent-heading">
-              <p className={styles.eyebrow}>THE PAPER TRAIL</p>
               <h2 id="recent-heading">Recent bin runs</h2>
-              {ready && !recent.length ? <p className={own.recentEmpty}>No bin runs yet. The first one’s worth the same {BIN_RUN_POINTS} points.</p>
+              {ready && !recent.length ? <p className={own.recentEmpty}>No bin runs yet.</p>
                 : <ul className={own.recentList}>
                   {recent.map((run) => {
                     const name = nameOf(run.roommate_id);
@@ -255,7 +253,7 @@ export default function BinRuns({ member }: { member: Roommate }) {
             <HouseLeaderboard refreshKey={scoreRevision + reload} />
           </div>
         </div>
-        <footer className={shell.footer}><span>Good housemates don’t leave a full bin for the next person.</span><span>House time · Toronto</span></footer>
+        <footer className={shell.footer}><span>House time · Toronto</span></footer>
       </div>
     </main>
   );

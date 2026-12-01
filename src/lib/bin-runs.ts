@@ -8,9 +8,9 @@ export const BIN_RUN_PHOTO_BUCKET = "bin-run-photos";
 export const BIN_RUN_POINTS = 2;
 export const BIN_RUN_COLUMNS = "id,bin,run_on,roommate_id,photo_path,created_at";
 
-export const BINS: Record<BinKind, { label: string; icon: string; hint: string }> = {
-  garbage: { label: "Garbage", icon: "🗑️", hint: "Kitchen garbage into the outside cart" },
-  compost: { label: "Compost", icon: "🍌", hint: "Kitchen compost into the green bin" },
+export const BINS: Record<BinKind, { label: string; icon: string }> = {
+  garbage: { label: "Garbage", icon: "🗑️" },
+  compost: { label: "Compost", icon: "🍌" },
 };
 
 /**

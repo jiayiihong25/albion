@@ -46,7 +46,7 @@ export function ItemSheet({ item, today, defaults, addedBy, onClose, onSave, onF
   }
 
   return (
-    <Sheet title="What’s in the fridge" eyebrow={`${LOCATION_LABELS[item.location].toUpperCase()} · ADDED ${added.toUpperCase()} BY ${addedBy.toUpperCase()}`} onClose={onClose}>
+    <Sheet title="Edit item" eyebrow={`${LOCATION_LABELS[item.location].toUpperCase()} · ADDED ${added.toUpperCase()} BY ${addedBy.toUpperCase()}`} onClose={onClose}>
       <div className={styles.itemHero}>
         <FoodIcon className={styles.itemHeroIcon} name={draft.name} location={draft.location} emoji={draft.icon} />
         <label className={styles.field} style={{ marginTop: 0, flex: 1 }}><span className={styles.srOnly}>Name</span>
@@ -56,7 +56,7 @@ export function ItemSheet({ item, today, defaults, addedBy, onClose, onSave, onF
       {!household && <label className={styles.field}>
         <span className={styles.fieldLabel}>Best before<span>{draft.expires_at ? state === "expired" ? "Past its best" : expiryLabel(draft.expires_at, today, draft.expiry_source === "estimated") : "No date"}</span></span>
         <input type="date" className={styles.input} value={draft.expires_at ?? ""} onChange={(event) => setDraft({ ...draft, expires_at: event.target.value || null, expiry_source: event.target.value ? "manual" : "none" })} />
-        <span className={styles.hint}>{draft.expiry_source === "estimated" ? "A rough guess from what it is. Change it if the label says otherwise." : draft.expiry_source === "manual" ? <>Set by hand. <button type="button" className={styles.textButton} onClick={reestimate}>Estimate it instead</button></> : <>No date yet. <button type="button" className={styles.textButton} onClick={reestimate}>Estimate one</button></>}</span>
+        <span className={styles.hint}>{draft.expiry_source === "estimated" ? "Estimated from item type." : draft.expiry_source === "manual" ? <>Set by hand. <button type="button" className={styles.textButton} onClick={reestimate}>Estimate instead</button></> : <button type="button" className={styles.textButton} onClick={reestimate}>Estimate date</button>}</span>
       </label>}
       <div className={styles.sheetActions}>
         <button type="button" className={`${styles.secondaryButton} ${styles.bigButton}`} disabled={!dirty || saving} onClick={() => void save()}>{saving ? "Saving…" : "Save changes"}</button>

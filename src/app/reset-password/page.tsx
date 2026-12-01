@@ -21,7 +21,7 @@ export default async function ResetPasswordPage() {
 
   if (email === null) {
     return (
-      <AuthCard eyebrow="LINK EXPIRED" heading="Let’s try that again.">
+      <AuthCard heading="Link expired.">
         <p className={styles.cardIntro}>Reset links work once and expire after an hour. Request a fresh one and open it in this browser.</p>
         <p className={styles.switchMode}><Link href="/forgot-password">Send me a new link</Link></p>
       </AuthCard>
@@ -29,11 +29,8 @@ export default async function ResetPasswordPage() {
   }
 
   return (
-    <AuthCard eyebrow="ALMOST BACK IN" heading="Choose a new password.">
-      <p className={styles.cardIntro}>
-        {email ? <>Setting a new password for <strong>{email}</strong>. </> : null}
-        Once it’s saved, you’ll sign in with it.
-      </p>
+    <AuthCard heading="Choose a new password.">
+      {email && <p className={styles.cardIntro}>For <strong>{email}</strong></p>}
       <ResetPasswordForm email={email} />
     </AuthCard>
   );

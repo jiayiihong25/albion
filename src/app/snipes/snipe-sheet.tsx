@@ -71,10 +71,10 @@ export function SnipeSheet({ member, roommates, onDuty, onSent, onClose }: {
   }
 
   return (
-    <Sheet eyebrow="DISH SNIPE" title="Spotted a crime scene?" description="Snap the dish and tag whose it is. If they clean it up before the night’s check-in, it disappears. If not, the house votes." onClose={onClose}>
+    <Sheet title="Snipe a dish" description="If they clean it up before tonight’s check-in, it’s erased. Otherwise, the house votes." onClose={onClose}>
       <input ref={fileInput} id="snipe-photo" className={dishes.fileInput} type="file" accept={Object.keys(DISH_PHOTO_TYPES).join(",")} disabled={Boolean(stage)} onChange={(event) => void attach(event)} aria-label="Add a photo of the dish" />
-      {photo ? <div className={dishes.photoPreview}><Image src={photo.url} alt="Your snipe photo" width={640} height={360} unoptimized /><div><span>Evidence ready</span><button type="button" disabled={Boolean(stage)} onClick={() => fileInput.current?.click()}>Replace</button><button type="button" disabled={Boolean(stage)} onClick={() => setPhoto(null)}>Remove</button></div></div>
-        : <label htmlFor="snipe-photo" className={dishes.photoDrop} data-autofocus tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileInput.current?.click(); } }}><HouseArt name="camera" size={72} /><strong>{preparing ? "Getting your photo ready…" : "Add a photo of the dish"}</strong><span>Take a photo or choose from your library</span></label>}
+      {photo ? <div className={dishes.photoPreview}><Image src={photo.url} alt="Your snipe photo" width={640} height={360} unoptimized /><div><span>Photo ready</span><button type="button" disabled={Boolean(stage)} onClick={() => fileInput.current?.click()}>Replace</button><button type="button" disabled={Boolean(stage)} onClick={() => setPhoto(null)}>Remove</button></div></div>
+        : <label htmlFor="snipe-photo" className={dishes.photoDrop} data-autofocus tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileInput.current?.click(); } }}><HouseArt name="camera" size={72} /><strong>{preparing ? "Getting your photo ready…" : "Add a photo of the dish"}</strong></label>}
 
       <fieldset className={styles.field}>
         <legend>Whose is it?</legend>
@@ -98,7 +98,7 @@ export function SnipeSheet({ member, roommates, onDuty, onSent, onClose }: {
 
       <label className={styles.toggle}>
         <input type="checkbox" checked={anonymous} disabled={Boolean(stage)} onChange={(event) => setAnonymous(event.target.checked)} />
-        <span><strong>Stay anonymous</strong><small>{anonymous ? "Anonymous to housemates. Nobody can see who sent it." : `Your name, ${member.name}, shows on the snipe.`}</small></span>
+        <span><strong>Stay anonymous</strong>{!anonymous && <small>Shown as {member.name}</small>}</span>
       </label>
 
       <p className={dishes.formError} role={error ? "alert" : undefined}>{error}</p>

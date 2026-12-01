@@ -80,7 +80,6 @@ export function HouseLeaderboard({ refreshKey }: { refreshKey: number }) {
   return (
     <aside className={styles.leaderboard} aria-labelledby="leaderboard-heading">
       <div className={styles.leaderboardHeading}>
-        <p className={styles.eyebrow}>A LITTLE HEALTHY COMPETITION</p>
         <h2 id="leaderboard-heading">House score<HouseArt name="trophy" size={46} /></h2>
         <p>All-time · dishes, bins, garbage day and snipes</p>
       </div>
@@ -98,7 +97,7 @@ export function HouseLeaderboard({ refreshKey }: { refreshKey: number }) {
         ))}
       </ol>
       <div className={styles.scoringKey}><span><strong>+{DISH_POINTS.onTime}</strong> Dishes on time</span><span><strong>+{DISH_POINTS.late}</strong> Dishes late</span><span><strong>+{DISH_POINTS.splitOnTime}</strong> Each, split on time</span><span><strong>+{DISH_POINTS.splitLate}</strong> Each, split late</span><span><strong>−1</strong> Missed</span><span><strong>+{BIN_RUN_POINTS}</strong> Bin run</span><span><strong>+{GARBAGE_DAY_POINTS.solo}</strong> Garbage day solo</span><span><strong>+{GARBAGE_DAY_POINTS.split}</strong> Garbage day split</span><span><strong>−1</strong> Guilty snipe</span></div>
-      <p className={styles.scoringNote}>Dishes: check in by 8am Toronto time the next morning for full points; covering a shift earns the washer the points; two housemates who split a day each get the split points; a shift still undone when the week ends costs its owner a point. Bins: take a full garbage or compost out with a photo, first each per day. Garbage day: put the curb bins out the night before collection (4 pts solo, 2 pts each when split). Snipes: a point off only if it isn’t cleaned up and the house votes guilty. Ties share a rank.</p>
+      <p className={styles.scoringNote}>Dishes: check in by 8am Toronto time the next morning for full points; covering a shift earns the washer the points; a shift still undone when the week ends costs its owner a point. Bins: take a full garbage or compost out with a photo, first each per day. Garbage day: put the curb bins out the night before collection (4 pts solo, 2 pts each when split). Snipes: a point off only if it isn’t cleaned up and the house votes guilty. Ties share a rank.</p>
       {!supabase ? <p className={styles.scoreError}>Connect the calendar to load scores.</p> : error ? <div className={styles.scoreError} role="status"><p>{scores ? "Showing the last loaded scores. " : ""}{error}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>Refresh scores</button></div> : null}
     </aside>
   );
