@@ -1,8 +1,8 @@
-.page { min-height: 100vh; background: #f8f8f2; color: #25382e; font-family: var(--font-geist-sans), sans-serif; color-scheme: light; }
+.page { min-height: 100vh; min-height: 100dvh; background: #f8f8f2; color: #25382e; font-family: var(--font-geist-sans), sans-serif; color-scheme: light; }
 .shell { max-width: 1240px; margin: 0 auto; padding: 32px 48px 24px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 650; letter-spacing: -1px; }
 .brand small { font-size: 12px; font-weight: 400; letter-spacing: 0; margin-left: 12px; color: #838b7b; }
-.content { min-height: calc(100vh - 180px); display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 90px; padding: 65px 0; }
+.content { min-height: calc(100vh - 180px); min-height: calc(100dvh - 180px); display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 90px; padding: 65px 0; }
 .eyebrow { color: #7d8873; font-size: 9px; font-weight: 650; letter-spacing: 1.7px; line-height: 1.6; }
 .story h1 { font-size: clamp(40px, 5vw, 62px); font-weight: 550; letter-spacing: -2.5px; line-height: 1.13; margin-top: 21px; }
 .story h1 > span { color: #84a26d; }
@@ -40,7 +40,7 @@
 .switchMode button:focus-visible { outline: 2px solid #657d4e; outline-offset: 3px; border-radius: 3px; }
 .switchMode a, .formNote a { color: #304d36; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .switchMode a:focus-visible, .formNote a:focus-visible { outline: 2px solid #657d4e; outline-offset: 3px; border-radius: 3px; }
-.joinContent { min-height: calc(100vh - 180px); display: grid; place-items: center; padding: 48px 0; }
+.joinContent { min-height: calc(100vh - 180px); min-height: calc(100dvh - 180px); display: grid; place-items: center; padding: 48px 0; }
 .joinContent > .card { width: min(100%, 520px); }
 .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; border: 0; margin: 0 0 22px; padding: 0; min-width: 0; }
 .people legend { font-size: 11px; font-weight: 550; margin-bottom: 10px; padding: 0; }
@@ -52,6 +52,44 @@
 .person:has(input:checked) { border-color: #304d36; background: #eef3e7; transform: translateY(-2px); box-shadow: 0 0 0 1px #304d36; }
 .person:has(input:focus-visible) { outline: 2px solid #657d4e; outline-offset: 3px; }
 @media (max-width: 900px) { .content { gap: 42px; } .card { padding: 28px; } .housemates { gap: 10px; } .housemates img { width: 37px; height: 37px; } }
-@media (max-width: 700px) { .shell { padding: 25px 22px; } .content { grid-template-columns: 1fr; gap: 32px; padding: 42px 0; } .story h1 { font-size: 43px; letter-spacing: -1.8px; } .story h1 br { display: none; } .intro { font-size: 12px; max-width: 100%; margin-top: 17px; } .housemates { gap: 15px; margin-top: 24px; } .housemates img { width: 39px; height: 39px; } .housemates span { font-size: 8px; } .together { display: none; } .card { padding: 27px; } .form input:not([type="hidden"]) { font-size: 16px; } .footer { font-size: 8px; gap: 12px; } }
-@media (max-width: 380px) { .shell { padding-left: 16px; padding-right: 16px; } .housemates { gap: 12px; } .housemates img { width: 36px; height: 36px; } .card { padding: 23px; } }
+@media (max-width: 760px) {
+  .shell { padding: 18px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .brand { font-size: 20px; gap: 8px; }
+  .brand small { font-size: 12px; margin-left: 6px; }
+  .content { grid-template-columns: 1fr; gap: 28px; padding: 16px 0 28px; min-height: auto; }
+  .joinContent { min-height: auto; padding: 16px 0 28px; align-content: start; }
+  .card { order: -1; padding: 22px 20px; border-radius: 16px; }
+  .doorArt { margin-bottom: 10px; }
+  .doorArt > * { width: 52px; height: 52px; }
+  .eyebrow { font-size: 11px; letter-spacing: 1.4px; }
+  .card h2 { font-size: 26px; margin-top: 6px; }
+  .cardIntro { font-size: 13px; line-height: 1.65; margin-top: 8px; }
+  .form { margin-top: 16px; }
+  .form label { font-size: 13px; margin-bottom: 6px; }
+  .form input:not([type="hidden"]) { font-size: 16px; min-height: 46px; padding: 11px 13px; }
+  .passwordLabel { margin-top: 14px; margin-bottom: 4px; }
+  .passwordLabel button { font-size: 13px; min-height: 44px; padding: 8px 10px; margin: -8px -10px -8px 0; display: inline-flex; align-items: center; }
+  .submit { min-height: 46px; font-size: 14px; padding: 12px 16px; margin-top: 14px; }
+  .error, .message { font-size: 13px; line-height: 1.6; }
+  .hint { font-size: 12px; }
+  .formNote { font-size: 13px; line-height: 1.6; margin-top: 10px; }
+  .formNote a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 6px; font-size: 13px; }
+  .switchMode { font-size: 13px; margin-top: 14px; padding-top: 12px; }
+  .switchMode button, .switchMode a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 6px; font-size: 13px; }
+  .story h1 { font-size: 36px; letter-spacing: -1.6px; margin-top: 12px; }
+  .story h1 br { display: none; }
+  .intro { font-size: 13px; line-height: 1.65; max-width: 100%; margin-top: 12px; }
+  .housemates { flex-wrap: wrap; justify-content: space-between; gap: 12px 8px; margin-top: 20px; }
+  .housemates img { width: 42px; height: 42px; }
+  .housemates span { font-size: 11px; }
+  .together { display: none; }
+  .people legend { font-size: 13px; }
+  .person { font-size: 12px !important; }
+  .footer { font-size: 11px; gap: 8px 14px; flex-wrap: wrap; padding-top: 18px; }
+}
+@media (max-width: 380px) {
+  .shell { padding-left: 16px; padding-right: 16px; }
+  .card { padding: 20px 16px; }
+  .housemates img { width: 38px; height: 38px; }
+}
 @media (prefers-reduced-motion: reduce) { .submit, .person { transition: none; } .person:has(input:checked) { transform: none; } }

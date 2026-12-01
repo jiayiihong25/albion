@@ -183,7 +183,7 @@
 
 /* ── Sheets (item details, add, import) ──────────────────────── */
 .backdrop { position: fixed; inset: 0; z-index: 50; background: #1d2b2359; display: flex; align-items: flex-end; justify-content: center; }
-.sheet { width: min(100%, 620px); max-height: min(88vh, 860px); overflow-y: auto; background: #fffef9; border-radius: 22px 22px 0 0; padding: 12px 28px 28px; box-shadow: 0 -20px 40px -20px #1d2b2360; color: var(--ink); font-family: var(--font-geist-sans), sans-serif; }
+.sheet { width: min(100%, 620px); max-height: min(88vh, 860px); max-height: min(88dvh, 860px); overflow-y: auto; overscroll-behavior: contain; background: #fffef9; border-radius: 22px 22px 0 0; padding: 12px 28px 28px; box-shadow: 0 -20px 40px -20px #1d2b2360; color: var(--ink); font-family: var(--font-geist-sans), sans-serif; }
 .wideSheet { width: min(100%, 860px); }
 .grabber { width: 42px; height: 4px; border-radius: 2px; background: #d9dccf; margin: 0 auto 16px; }
 .sheetHeader { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
@@ -215,6 +215,8 @@
 .reviewRow { display: grid; grid-template-columns: 22px 34px minmax(0, 1fr) 118px 140px; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e6e8de; border-radius: 10px; background: #fffef9; }
 .reviewRow[data-unmatched="true"] { background: #fdf6e7; border-color: #ecdcb6; }
 .reviewRow[data-skipped="true"] { opacity: .45; }
+.reviewCheck { display: inline-grid; place-items: center; cursor: pointer; }
+.reviewCheck input { width: 16px; height: 16px; accent-color: #2f4d36; cursor: pointer; }
 .reviewRow > span:nth-child(2) { font-size: 22px; text-align: center; }
 .reviewName { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .reviewName input { padding: 6px 8px; font-size: 12px; }
@@ -249,34 +251,55 @@
   .bannerArt { height: 56px; width: 56px; }
   .bannerIntro h2 { font-size: 20px; }
   .bannerIntro p:last-child { font-size: 12px; }
-  .bannerActions { width: 100%; }
-  .bannerActions > * { flex: 1; min-height: 44px; font-size: 13px; }
+  .bannerActions { width: 100%; flex-wrap: wrap; }
+  .bannerActions > * { flex: 1 1 130px; min-height: 44px; font-size: 13px; padding: 11px 12px; }
   .toolbar { flex-wrap: wrap; align-items: flex-end; margin-top: 24px; gap: 14px; }
   .toolbarEnd { align-items: flex-start; width: 100%; flex-direction: column; gap: 12px; }
   .viewSwitch { width: 100%; }
-  .viewSwitch button { flex: 1; min-height: 40px; font-size: 13px; }
+  .viewSwitch button { flex: 1; min-height: 44px; font-size: 13px; }
   .legend { font-size: 11px; gap: 12px; }
   .stage { grid-template-columns: 1fr; gap: 30px; padding-top: 10px; }
   .stageSide { padding-top: 0; }
   .appliance { padding: 10px; border-radius: 30px 30px 24px 24px; }
+  .freezerCompartment { height: auto; min-height: 220px; }
   .fridgeCompartment { min-height: 456px; }
   .fridgeLayout { grid-template-columns: 70px minmax(0, 1fr); gap: 8px; }
   .interior { padding: 12px 10px 10px; }
+  .interiorHeader { font-size: 10px; margin-bottom: 8px; }
+  .closeDoor { min-height: 44px; padding: 8px 14px; font-size: 12px; display: inline-flex; align-items: center; }
+  .textButton { min-height: 44px; padding: 8px 12px; font-size: 13px; display: inline-flex; align-items: center; }
   .display { left: 16px; right: 44px; top: 20px; padding: 12px; }
   .clock { font-size: 22px; }
+  .ticker { min-height: 44px; padding: 10px 0; font-size: 11px; display: flex; align-items: center; }
+  .displayActions { gap: 8px; margin-top: 10px; }
+  .displayButton { min-height: 44px; padding: 10px 8px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
   .handle { right: 14px; width: 8px; }
-  .tileIcon { font-size: 26px; }
-  .tileName { font-size: 9px; }
+  .shelf, .crisper, .woodShelf, .boxItems { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .tile { padding: 8px 4px 5px; gap: 4px; }
+  .tileIcon { font-size: 28px; }
+  .tileName { font-size: 11px; }
+  .tileExpiry { font-size: 10px; }
+  .listRows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; padding: 12px 10px; }
+  .listItem { grid-column: 1; grid-row: 1; gap: 10px; min-height: 44px; }
   .listItem strong { font-size: 14px; }
   .listItem small { font-size: 11px; }
-  .smallButton { min-height: 36px; padding: 7px 12px; font-size: 12px; }
+  .listRows li .pill { grid-column: 1; grid-row: 2; justify-self: start; margin-left: 40px; font-size: 10px; }
+  .listRows li .smallButton { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+  .smallButton { min-height: 44px; padding: 8px 14px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
   .sheet { padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; }
-  .input, .textarea { font-size: 16px; }
-  .closeButton { width: 38px; height: 38px; font-size: 16px; }
-  .reviewRow { grid-template-columns: 22px 30px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 6px; }
+  .input, .textarea, .reviewName input, .reviewRow select, .reviewRow input[type="date"] { font-size: 16px; }
+  .reviewName input, .reviewRow select, .reviewRow input[type="date"] { padding: 8px 10px; min-height: 42px; }
+  .closeButton { width: 44px; height: 44px; font-size: 16px; display: inline-grid; place-items: center; }
+  .reviewRow { grid-template-columns: 44px 30px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 6px; padding: 8px 10px 8px 4px; }
+  .reviewCheck { width: 44px; height: 44px; }
+  .reviewCheck input { width: 20px; height: 20px; }
   .reviewRow select { grid-column: 3; }
   .reviewRow input[type="date"] { grid-column: 3; }
+  .stickyActions { bottom: calc(-22px - env(safe-area-inset-bottom, 0px)); padding: 18px 0 calc(14px + env(safe-area-inset-bottom, 0px)); }
   .toast { width: 100%; justify-content: space-between; white-space: normal; }
+}
+@media (max-width: 520px) {
+  .shelf, .crisper, .woodShelf, .boxItems { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 400px) {
   .bin { grid-template-columns: 1fr; }
