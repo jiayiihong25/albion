@@ -60,6 +60,12 @@ A fun house management app for tracking dishes washed, fridge inventory, and mor
     the snipe tables (readable only through functions, so anonymous senders
     and voters stay hidden) and a private `snipe-photos` bucket. Safe to re-run.
 
+13. Apply `supabase/migrations/0012_dish_collabs.sql` for split dish days, then
+    `supabase/migrations/0013_garbage_day.sql` for Garbage Day on `/garbage`.
+    It seeds the 38 Albion St (London Zone B1) 2026–2027 collection schedule,
+    adds `garbage_day_check_ins` and `submit_garbage_day_check_in`, and creates
+    the private `garbage-day-photos` bucket. Safe to re-run.
+
 ### Running everything locally
 
 With Docker running, `npx supabase start` brings up a local Supabase on port

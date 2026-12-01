@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatCalendarDate, houseDishDay, houseToday, scheduledRoommate } from "@/lib/dish-calendar";
 import { freshness } from "@/lib/expiry";
 import { BIN_RUN_POINTS } from "@/lib/bin-runs";
+import { ALBION_COLLECTION_SCHEDULE, currentGarbageEvent, GARBAGE_DAY_POINTS, streamSummary, upcomingGarbageEvents } from "@/lib/garbage-day";
 import { HouseNav } from "@/components/house-nav";
 import { HouseArt } from "@/components/house-art";
 import { Avatar } from "./dishes/avatar";
@@ -30,6 +31,15 @@ async function binRunsToday(today: string) {
   return error ? null : new Set(data.map((run) => run.bin as string));
 }
 
+async function garbageNightCount(collectionOn: string | null) {
+  if (!collectionOn) return null;
+  const supabase = await createClient();
+  const { count, error } = await supabase.from("garbage_day_check_ins")
+    .select("id", { count: "exact", head: true })
+    .eq("collection_on", collectionOn);
+  return error ? null : (count ?? 0);
+}
+
 /** Snipes waiting on you. Nothing before migration 0011. */
 async function snipeInbox(): Promise<SnipeInbox> {
   const supabase = await createClient();
@@ -41,11 +51,33 @@ export default async function Home() {
   const member = await requireHouseMember("/");
   const today = houseToday();
   const onDishes = scheduledRoommate(houseDishDay());
-  const [fridge, binsOut, sniped] = await Promise.all([fridgeStatus(today), binRunsToday(today), snipeInbox()]);
-  const binsLine = !binsOut ? { title: "Log a bin run", detail: "" }
-    : binsOut.size >= 2 ? { title: "Both bins out today ✓", detail: "" }
+  const liveGarbageNight = currentGarbageEvent(ALBION_COLLECTION_SCHEDULE);
+  const nextGarbageEvent = liveGarbageNight ?? upcomingGarbageEvents(ALBION_COLLECTION_SCHEDULE, new Date(), 1)[0] ?? null;
+  const [fridge, binsOut, sniped, tonightHelpers] = await Promise.all([
+    fridgeStatus(today),
+    binRunsToday(today),
+    snipeInbox(),
+    garbageNightCount(liveGarbageNight?.collection_on ?? null),
+  ]);
+  const binsLine = liveGarbageNight
+    ? {
+      title: tonightHelpers ? `Garbage night · ${tonightHelpers} checked in` : "Garbage night tonight!",
+      detail: `${streamSummary(liveGarbageNight)} · +${GARBAGE_DAY_POINTS.solo} solo / +${GARBAGE_DAY_POINTS.split} split`,
+    }
+    : !binsOut ? { title: "Log a bin run", detail: "" }
+    : binsOut.size >= 2 ? {
+      title: "Both bins out today ✓",
+      detail: nextGarbageEvent
+        ? `Next curb night: ${formatCalendarDate(nextGarbageEvent.put_out_on, { weekday: "short", month: "short", day: "numeric" })}`
+        : "",
+    }
     : binsOut.size === 1 ? { title: binsOut.has("garbage") ? "Garbage is out ✓" : "Compost is out ✓", detail: `${binsOut.has("garbage") ? "Compost" : "Garbage"} full? +${BIN_RUN_POINTS} points` }
-    : { title: "Neither bin out yet", detail: "" };
+    : {
+      title: "Neither bin out yet",
+      detail: nextGarbageEvent
+        ? `Next curb night: ${formatCalendarDate(nextGarbageEvent.put_out_on, { weekday: "short", month: "short", day: "numeric" })}`
+        : "",
+    };
   const mood = !fridge || fridge.total === 0 ? "😶" : fridge.expired ? "🤢" : fridge.soon ? "😬" : "😊";
   const fridgeLine = !fridge ? { tone: "", title: "Fridge unavailable", detail: "" }
     : fridge.expired ? { tone: styles.statusRed, title: `${fridge.expired} expired${fridge.soon ? ` · ${fridge.soon} to use soon` : ""}`, detail: "" }
@@ -77,11 +109,11 @@ export default async function Home() {
 
           <Link href="/garbage" className={styles.card}>
             <div className={styles.cardTop}>
-              <div><h2>Bin runs<span>.</span></h2><p className={styles.cardCopy}>Full garbage or compost? Take it to the outside bin with a photo for {BIN_RUN_POINTS} points.</p></div>
-              <span style={{ fontSize: 72, lineHeight: 1 }} aria-hidden="true">🗑️</span>
+              <div><h2>Bins &amp; curb<span>.</span></h2><p className={styles.cardCopy}>38 Albion St pickup schedule (put out the night before) plus daily kitchen bin runs.</p></div>
+              <span style={{ fontSize: 72, lineHeight: 1 }} aria-hidden="true">{liveGarbageNight ? "🚛" : "🗑️"}</span>
             </div>
-            <div className={styles.status}>
-              <span style={{ fontSize: 22 }} aria-hidden="true">{binsOut && binsOut.size >= 2 ? "✨" : "🍌"}</span>
+            <div className={`${styles.status} ${liveGarbageNight ? styles.statusAmber : ""}`}>
+              <span style={{ fontSize: 22 }} aria-hidden="true">{liveGarbageNight ? "🚛" : binsOut && binsOut.size >= 2 ? "✨" : "🍌"}</span>
               <span><strong>{binsLine.title}</strong>{binsLine.detail && <small>{binsLine.detail}</small>}</span>
               <span className={styles.go} aria-hidden="true">→</span>
             </div>
