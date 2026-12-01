@@ -5,8 +5,8 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { SnipeInbox } from "@/lib/dish-snipes";
 import styles from "./snipes.module.css";
 
-/** Snipes waiting on you: ones to clean up plus votes to cast. Shows nothing before migration 0011. */
-export function SnipeBadge() {
+/** Unseen snipes waiting on you (to clean up + votes to cast). Returns 0 before migration 0011. */
+export function useSnipeCount() {
   const supabase = useMemo(() => isSupabaseConfigured ? createClient() : null, []);
   const [count, setCount] = useState(0);
 
@@ -29,6 +29,23 @@ export function SnipeBadge() {
     };
   }, [supabase]);
 
+  return count;
+}
+
+export function SnipeCountBadge({ count, className }: { count: number; className?: string }) {
   if (!count) return null;
-  return <span className={styles.badge} aria-label={`${count} ${count === 1 ? "snipe needs" : "snipes need"} you`}>{count}</span>;
+  return (
+    <span
+      className={className ? `${styles.badge} ${className}` : styles.badge}
+      aria-label={`${count} ${count === 1 ? "snipe needs" : "snipes need"} you`}
+    >
+      {count}
+    </span>
+  );
+}
+
+/** Snipes waiting on you: ones to clean up plus votes to cast. Shows nothing before migration 0011. */
+export function SnipeBadge() {
+  const count = useSnipeCount();
+  return <SnipeCountBadge count={count} />;
 }

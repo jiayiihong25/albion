@@ -33,9 +33,17 @@
 .more strong { color: var(--ink); font-weight: 550; display: block; }
 
 @media (max-width: 760px) {
-  .cards { grid-template-columns: 1fr; gap: 16px; }
-  .card { padding: 24px; gap: 18px; }
-  .card h2 { font-size: 26px; }
-  .miniFridge { width: 74px; height: 106px; }
+  .cards { grid-template-columns: 1fr; gap: 14px; }
+  .card { padding: 20px; gap: 16px; border-radius: 16px; }
+  .card:active { background: #f5f7ed; }
+  .cardTop { gap: 14px; }
+  .card h2 { font-size: 24px; margin-top: 6px; }
+  .cardCopy { font-size: 13px; line-height: 1.55; margin-top: 6px; }
+  .status { padding: 12px 14px; gap: 10px; flex-wrap: wrap; }
+  .status strong { font-size: 13px; }
+  .status small { font-size: 11px; }
+  .go { font-size: 12px; }
+  .miniFridge { width: 72px; height: 104px; }
   .miniDisplay span { font-size: 14px; }
+  .more { margin-top: 20px; padding: 18px; gap: 14px; }
 }
