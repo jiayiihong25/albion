@@ -227,7 +227,7 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
         ? { ...previous, completions: [...previous.completions.filter((entry) => entry.performed_on !== selectedDate), completion] }
         : previous);
       const washers = partner ? `${selectedRoommate.name} & ${partner.name}` : selectedRoommate.name;
-      setNotice(`${washers} checked in for ${formatCalendarDate(selectedDate, { weekday: "long", month: "short", day: "numeric" })}. Dishes done! Photo saved.`);
+      setNotice(`${washers} checked in for ${formatCalendarDate(selectedDate, { weekday: "long", month: "short", day: "numeric" })}.`);
       setScoreRevision((value) => value + 1);
       setShareRequest({ day: selectedDate, washer: washers, justCheckedIn: true, photo: photo.file, photoPath: completion.photo_path });
       setPhoto(null);
@@ -255,12 +255,11 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
         <HouseNav member={member} section="dishes" />
 
         <header className={styles.header}>
-          <div><p className={styles.eyebrow}>A CLEAN KITCHEN, A HAPPY HOUSE</p><h1>Dish duty<span>.</span></h1><p className={styles.subtitle}>A little rotation. A clean slate. Everyone does their part.</p></div>
-          <span className={styles.houseTag}><span /> SIX PEOPLE. ONE SINK.</span>
+          <div><h1>Dish duty<span>.</span></h1></div>
         </header>
 
         <section className={styles.todayBanner} aria-label="Today’s dish duty">
-          <div className={styles.todayIntro}><HouseArt name="dishes" size={84} className={styles.todayArt} /><div><p className={styles.smallLabel}>ON THE ROSTER TODAY</p><h2>{today ? todayComplete ? "All clean for today." : todayPerson ? `${todayPerson.name}, you’re up.` : "A little Sunday teamwork." : "Getting the kitchen ready…"}</h2><p>{today ? `${formatCalendarDate(today, { weekday: "long", month: "long", day: "numeric" })} · ${todayComplete ? "The house thanks you. See you tomorrow." : todayPerson ? "Leave the sink better than you found it." : "A shared day — anyone can take this one."}` : "Loading your house calendar."}</p></div></div>
+          <div className={styles.todayIntro}><HouseArt name="dishes" size={84} className={styles.todayArt} /><div><p className={styles.smallLabel}>ON THE ROSTER TODAY</p><h2>{today ? todayComplete ? "All clean for today." : todayPerson ? `${todayPerson.name}, you’re up.` : "Shared Sunday." : "Loading…"}</h2>{today && <p>{formatCalendarDate(today, { weekday: "long", month: "long", day: "numeric" })}{!todayComplete && !todayPerson ? " · Anyone can take this one" : ""}</p>}</div></div>
           <div className={styles.bannerActions}>
             <button type="button" className={styles.bannerButton} disabled={!today || saving} onClick={() => { changeWeek(0); scrollToCheckIn(); }}>Today’s check-in </button>
             <button type="button" className={styles.bannerButton} disabled={!weekData?.roommates.length} onClick={() => setSniping(true)}>📸 Snipe</button>
@@ -271,7 +270,7 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
         <div className={styles.mainColumn}>
         <section className={styles.calendar} aria-labelledby="calendar-heading">
           <div className={styles.calendarToolbar}>
-            <div><p className={styles.eyebrow}>{isThisWeek ? "THIS WEEK" : weekOffset < 0 ? "PAST WEEK" : "COMING UP"}</p><h2 id="calendar-heading">{week ? weekLabel(week) : "Your weekly rotation"}</h2></div>
+            <div><p className={styles.eyebrow}>{isThisWeek ? "THIS WEEK" : weekOffset < 0 ? "PAST WEEK" : "COMING UP"}</p><h2 id="calendar-heading">{week ? weekLabel(week) : "Weekly rotation"}</h2></div>
             <div className={styles.weekControls}><button type="button" aria-label="Previous week" disabled={!today || saving} onClick={() => changeWeek(weekOffset - 1)}><span>Prev</span></button><button type="button" className={styles.thisWeek} disabled={!today || saving || isThisWeek} onClick={() => changeWeek(0)}>This week</button><button type="button" aria-label="Next week" disabled={!today || saving} onClick={() => changeWeek(weekOffset + 1)}><span>Next</span></button></div>
           </div>
 
@@ -287,48 +286,49 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
               const state = ready ? status : "unavailable";
               const actualPerson = completion ? nameOf(completion.roommate_id) : null;
               const splitWith = completion ? nameOf(completion.partner_id) : null;
+              const sublabel = completion && actualPerson && splitWith ? `${actualPerson} & ${splitWith} split it` : completion && actualPerson && actualPerson !== person?.name ? `${actualPerson} covered` : person ? null : "Shared Sunday";
               return <button key={day} type="button" className={`${styles.day} ${styles[state]} ${day === selectedDate ? styles.selected : ""}`} disabled={saving} aria-pressed={day === selectedDate} aria-label={`${formatCalendarDate(day, { weekday: "long", month: "long", day: "numeric" })}, ${person?.name ?? "Shared duty"}, ${ready ? STATUS_LABELS[status] : data || !isSupabaseConfigured ? "Unavailable" : "Loading"}`} onClick={() => selectDay(day)}>
                 <span className={styles.dayDate}><span>{formatCalendarDate(day, { weekday: "short" })}</span>{day === today && <span className={styles.todayPill}>TODAY</span>}</span>
                 <span className={styles.dayNumber}>{formatCalendarDate(day, { day: "numeric" })}</span>
-                <span className={styles.dayPerson}><Avatar name={person?.name} /><span>{person?.name ?? "Everyone"}<small>{completion && actualPerson && splitWith ? `${actualPerson} & ${splitWith} split it` : completion && actualPerson && actualPerson !== person?.name ? `${actualPerson} covered` : person ? "On dish duty" : "Shared Sunday"}</small></span></span>
+                <span className={styles.dayPerson}><Avatar name={person?.name} /><span>{person?.name ?? "Everyone"}{sublabel && <small>{sublabel}</small>}</span></span>
                 <span className={styles.status}><span className={styles.statusDot} />{ready ? STATUS_LABELS[status] : data || !isSupabaseConfigured ? "Not connected" : "Loading…"}</span>
               </button>;
             })}
           </div>
 
-          <div className={styles.calendarFooter}><div className={styles.legend}><span><i className={styles.greenDot} /> Washed</span><span><i className={styles.redDot} /> Due / missed</span><span><i className={styles.greyDot} /> Upcoming</span></div><span>{ready ? <><strong>{washedCount} of 7</strong> days washed{dueCount > 0 && <> · {dueCount} awaiting a check-in</>}</> : isSupabaseConfigured && !data ? "Loading check-ins…" : "The rotation is ready. Connect to save check-ins."}</span></div>
+          <div className={styles.calendarFooter}><div className={styles.legend}><span><i className={styles.greenDot} /> Washed</span><span><i className={styles.redDot} /> Due / missed</span><span><i className={styles.greyDot} /> Upcoming</span></div><span>{ready ? <><strong>{washedCount} of 7</strong> days washed{dueCount > 0 && <> · {dueCount} awaiting a check-in</>}</> : isSupabaseConfigured && !data ? "Loading check-ins…" : "Connect to save check-ins."}</span></div>
         </section>
 
         <div className={styles.notice} role="status" aria-live="polite">{notice}</div>
 
         {selectedDate && <section id="day-check-in" className={styles.checkIn} aria-labelledby="check-in-heading">
-          <div className={styles.checkInDetails}><p className={styles.eyebrow}>THE DAILY RESET</p><h2 id="check-in-heading">{selectedCompletion ? "Clean sink. Nice work." : isFuture ? "A clean slate ahead." : "Done with the dishes?"}</h2><p className={styles.selectedDate}><HouseArt name="calendar" size={25} />{formatCalendarDate(selectedDate, { weekday: "long", month: "long", day: "numeric" })}</p><p className={styles.checkInCopy}>{selectedCompletion ? `${completedBy} took care of this one. One less thing for the house to think about.` : isFuture ? `${assigned?.name ?? "Everyone"} is on the roster. Come back on the day to attach a photo and check in.` : "Wash up, wipe down, and snap a quick photo. Submit it to mark this day washed and keep a photo in the house history."}</p><div className={styles.assignment}><Avatar name={assigned?.name} /><div><small>ASSIGNED TO</small><strong>{assigned?.name ?? "Everyone · shared Sunday"}</strong></div></div><p className={styles.privacyNote}><HouseArt name="camera" size={26} /> Photos are saved privately with each check-in for house members to view.</p></div>
+          <div className={styles.checkInDetails}><h2 id="check-in-heading">{selectedCompletion ? "Clean sink." : isFuture ? "Upcoming shift." : "Done with the dishes?"}</h2><p className={styles.selectedDate}><HouseArt name="calendar" size={25} />{formatCalendarDate(selectedDate, { weekday: "long", month: "long", day: "numeric" })}</p><div className={styles.assignment}><Avatar name={assigned?.name} /><div><small>ASSIGNED TO</small><strong>{assigned?.name ?? "Everyone · shared Sunday"}</strong></div></div><p className={styles.privacyNote}><HouseArt name="camera" size={26} /> Photos are saved privately with each check-in for house members to view.</p></div>
 
           <div className={styles.checkInAction}>
-            {selectedCompletion ? <div className={styles.completedPanel}>{!selectedCompletion.photo_path && <span className={styles.bigCheck}><HouseArt name="clean-sink" size={128} /></span>}<span className={styles.eyebrow}>CHECKED IN</span><h3>This day is in the green.</h3><p>Washed by <strong>{completedBy}</strong></p><p className={styles.completionTime}>{new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: HOUSE_TIME_ZONE }).format(new Date(selectedCompletion.created_at))} · Toronto time</p><DishPhoto photoPath={selectedCompletion.photo_path} /><button type="button" className={`${styles.secondaryButton} ${styles.shareButton}`} onClick={() => setShareRequest({ day: selectedCompletion.performed_on, washer: completedBy, justCheckedIn: false, photo: null, photoPath: selectedCompletion.photo_path })}>Share to the group chat</button></div>
-              : isFuture ? <div className={styles.futurePanel}><HouseArt name="calendar" size={96} /><h3>Not quite time yet.</h3><p>Future days stay grey until their turn.<br />Check-ins open on the day.</p><button type="button" className={styles.secondaryButton} onClick={() => changeWeek(0)}>Back to today </button></div>
+            {selectedCompletion ? <div className={styles.completedPanel}>{!selectedCompletion.photo_path && <span className={styles.bigCheck}><HouseArt name="clean-sink" size={128} /></span>}<p>Washed by <strong>{completedBy}</strong></p><p className={styles.completionTime}>{new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: HOUSE_TIME_ZONE }).format(new Date(selectedCompletion.created_at))} · Toronto time</p><DishPhoto photoPath={selectedCompletion.photo_path} /><button type="button" className={`${styles.secondaryButton} ${styles.shareButton}`} onClick={() => setShareRequest({ day: selectedCompletion.performed_on, washer: completedBy, justCheckedIn: false, photo: null, photoPath: selectedCompletion.photo_path })}>Share to the group chat</button></div>
+              : isFuture ? <div className={styles.futurePanel}><HouseArt name="calendar" size={96} /><h3>Not open yet.</h3><p>Check-ins open on the day.</p><button type="button" className={styles.secondaryButton} onClick={() => changeWeek(0)}>Back to today </button></div>
               : <form onSubmit={submitWash} className={styles.form}>
-                <div className={styles.formHeading}><h3>Make it official</h3><span>PHOTO REQUIRED</span></div>
-                <div className={styles.signedInWasher}><Avatar name={member.name} /><div><strong>Checking in as {member.name}</strong><small>{assigned?.name === member.name ? "Your day, your clean slate." : assigned ? `Covering ${assigned.name}’s shift. You earn the points.` : "Taking the Sunday shift. You earn the points."}</small></div></div>
+                <div className={styles.formHeading}><h3>Check in</h3></div>
+                <div className={styles.signedInWasher}><Avatar name={member.name} /><div><strong>Checking in as {member.name}</strong>{assigned?.name !== member.name && <small>{assigned ? `Covering ${assigned.name}’s shift. You earn the points.` : "Taking the Sunday shift. You earn the points."}</small>}</div></div>
                 <label className={styles.partnerPicker}><span>Split it with a housemate?</span><select value={partnerId} disabled={saving || !ready} onChange={(event) => setPartnerId(event.target.value)}><option value="">No, I washed solo</option>{data?.roommates.filter((r) => r.id !== member.id).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select><small>{partnerId ? `You each get +${DISH_POINTS.splitOnTime} on time, +${DISH_POINTS.splitLate} late.` : `Solo: +${DISH_POINTS.onTime} on time, +${DISH_POINTS.late} late.`}</small></label>
                 <input ref={fileInput} id="dish-photo" className={styles.fileInput} type="file" accept={Object.keys(DISH_PHOTO_TYPES).join(",")} disabled={saving || !ready} onChange={(event) => void attachPhoto(event)} aria-label="Attach a photo of the clean sink" aria-describedby="photo-hint photo-error" />
                 {photo ? <div className={styles.photoPreview}><Image src={photo.url} alt="Your attached photo of the finished dishes" width={640} height={360} unoptimized /><div><span> Photo ready</span><button type="button" disabled={saving} onClick={() => fileInput.current?.click()}>Replace</button><button type="button" disabled={saving} aria-label="Remove attached photo" onClick={() => { setPhoto(null); if (fileInput.current) fileInput.current.value = ""; }}>Remove</button></div></div>
-                  : <label htmlFor="dish-photo" className={`${styles.photoDrop} ${!ready ? styles.photoDisabled : ""}`}><HouseArt name="camera" size={72} /><strong>{checkingPhoto ? "Getting your photo ready…" : "Add a photo of the clean sink"}</strong><span>Take a photo or choose from your library</span><small id="photo-hint">JPG, PNG, WebP, AVIF, GIF · up to 20 MB</small></label>}
+                  : <label htmlFor="dish-photo" className={`${styles.photoDrop} ${!ready ? styles.photoDisabled : ""}`}><HouseArt name="camera" size={72} /><strong>{checkingPhoto ? "Getting your photo ready…" : "Add a photo of the clean sink"}</strong><small id="photo-hint">JPG, PNG, WebP, AVIF, GIF · up to 20 MB</small></label>}
                 {photo && <span id="photo-hint" className={styles.srOnly}>Photo attached. It will be saved with your check-in for house members to view.</span>}
                 <p id="photo-error" className={styles.formError} role={formError ? "alert" : undefined}>{formError}</p>
                 <button type="submit" className={styles.submitButton} disabled={!ready || !photo || !selectedRoommate || saving || checkingPhoto}>{saving ? saveStage === "uploading" ? "Uploading your photo…" : "Saving your check-in…" : "Dishes washed"}</button>
-                <p className={styles.formFootnote}>{!ready ? "Check-ins will open once the calendar is connected." : "Your photo and check-in are saved together. One wash per day."}</p>
+                <p className={styles.formFootnote}>{!ready ? "Check-ins will open once the calendar is connected." : "One check-in per day."}</p>
               </form>}
           </div>
         </section>}
 
-        <section className={styles.rotation} aria-label="Weekly dish rotation"><div><p className={styles.eyebrow}>THE REGULAR ROTATION</p><h2>Same day. Every week.</h2></div><div className={styles.rotationPeople}>{DISH_ROTATION.map((person) => <div key={person.name}><span className={styles.rotationDay}>{person.day.slice(0, 3)}</span><Avatar name={person.name} /><strong>{person.name}</strong></div>)}</div><p>Sunday is a team effort.<br />Anyone can take the last shift.</p></section>
+        <section className={styles.rotation} aria-label="Weekly dish rotation"><div><h2>Weekly rotation</h2></div><div className={styles.rotationPeople}>{DISH_ROTATION.map((person) => <div key={person.name}><span className={styles.rotationDay}>{person.day.slice(0, 3)}</span><Avatar name={person.name} /><strong>{person.name}</strong></div>)}</div><p>Sunday is open to anyone.</p></section>
         </div>
         <div className={styles.sidebar}><HouseLeaderboard refreshKey={scoreRevision + reload} /></div>
         </div>
         <AnimatePresence>{sniping && weekData && <SnipeSheet member={member} roommates={weekData.roommates} onDuty={isThisWeek && !todayComplete ? todayPerson?.name : null} onClose={() => setSniping(false)} onSent={(message) => { setSniping(false); setNotice(message); window.dispatchEvent(new Event("albion:snipes-changed")); }} />}</AnimatePresence>
         <AnimatePresence>{shareRequest && <DishShareSheet key={shareRequest.day} request={shareRequest} onClose={() => setShareRequest(null)} />}</AnimatePresence>
-        <footer className={styles.footer}><span>Good housemates leave a clean sink.</span><span>House time · Toronto</span></footer>
+        <footer className={styles.footer}><span>House time · Toronto</span></footer>
       </div>
     </main>
   );

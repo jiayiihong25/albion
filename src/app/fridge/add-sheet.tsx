@@ -10,8 +10,8 @@ import { LocationPicker } from "./item-sheet";
 import { Sheet } from "./sheet";
 import styles from "./fridge.module.css";
 
-export function AddSheet({ today, defaults, memberName, onClose, onAdd }: {
-  today: string; defaults: ShelfLifeDefault[]; memberName: string;
+export function AddSheet({ today, defaults, onClose, onAdd }: {
+  today: string; defaults: ShelfLifeDefault[];
   onClose: () => void; onAdd: (item: NewFridgeItem) => Promise<string | null>;
 }) {
   const [name, setName] = useState("");
@@ -35,12 +35,12 @@ export function AddSheet({ today, defaults, memberName, onClose, onAdd }: {
   }
 
   return (
-    <Sheet title="Add something" eyebrow="ONE ITEM" description={`Adding as ${memberName}. Leave the date blank and we’ll guess.`} onClose={onClose}>
+    <Sheet title="Add item" description="Leave the date blank to estimate." onClose={onClose}>
       <form onSubmit={(event) => void submit(event)}>
         <label className={styles.field} style={{ marginTop: 0 }}><span className={styles.fieldLabel}>What is it?</span>
           <input data-autofocus className={styles.input} value={name} maxLength={120} placeholder="e.g. Oat milk, leftover curry" onChange={(event) => setName(event.target.value)} required /></label>
         <p className={styles.estimateLine} aria-live="polite">{name.trim() && <>{estimate.icon} {estimate.keyword ? `Looks like ${estimate.keyword}` : "Not sure what that is"} · {LOCATION_LABELS[estimate.location]}{estimate.expiresAt && !date ? ` · ${expiryLabel(estimate.expiresAt, today, true)}` : ""}</>}</p>
-        <div className={styles.field}><span className={styles.fieldLabel}>Where does it go?<span>{location ? "Picked by you" : "Our guess"}</span></span><LocationPicker value={estimate.location} onChange={setLocation} /></div>
+        <div className={styles.field}><span className={styles.fieldLabel}>Where does it go?{!location && <span>Estimated</span>}</span><LocationPicker value={estimate.location} onChange={setLocation} /></div>
         {estimate.location !== "household" && <label className={styles.field}><span className={styles.fieldLabel}>Best before<span>Optional</span></span>
           <input type="date" className={styles.input} value={date} onChange={(event) => setDate(event.target.value)} /></label>}
         {error && <p className={styles.formError} role="alert">{error}</p>}

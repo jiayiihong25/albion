@@ -23,14 +23,13 @@ const NAV_ITEMS: {
   href: string;
   label: string;
   shortLabel: string;
-  description: string;
   icon: { kind: "art"; name: "house" | "dishes" | "fridge" } | { kind: "emoji"; value: string };
 }[] = [
-  { id: "home", href: "/", label: "Home", shortLabel: "Home", description: "House overview & alerts", icon: { kind: "art", name: "house" } },
-  { id: "dishes", href: "/dishes", label: "Dish duty", shortLabel: "Dishes", description: "Points, rotation & check-in", icon: { kind: "art", name: "dishes" } },
-  { id: "garbage", href: "/garbage", label: "Bin runs", shortLabel: "Bins", description: "Garbage & compost tally", icon: { kind: "emoji", value: "🗑️" } },
-  { id: "snipes", href: "/snipes", label: "Snipes", shortLabel: "Snipes", description: "Sink snipes & court votes", icon: { kind: "emoji", value: "📸" } },
-  { id: "fridge", href: "/fridge", label: "The fridge", shortLabel: "Fridge", description: "Groceries & expiry tracker", icon: { kind: "art", name: "fridge" } },
+  { id: "home", href: "/", label: "Home", shortLabel: "Home", icon: { kind: "art", name: "house" } },
+  { id: "dishes", href: "/dishes", label: "Dish duty", shortLabel: "Dishes", icon: { kind: "art", name: "dishes" } },
+  { id: "garbage", href: "/garbage", label: "Bin runs", shortLabel: "Bins", icon: { kind: "emoji", value: "🗑️" } },
+  { id: "snipes", href: "/snipes", label: "Snipes", shortLabel: "Snipes", icon: { kind: "emoji", value: "📸" } },
+  { id: "fridge", href: "/fridge", label: "The fridge", shortLabel: "Fridge", icon: { kind: "art", name: "fridge" } },
 ];
 
 export function HouseNav({ member, section }: { member: Roommate; section: HouseSection }) {
@@ -140,11 +139,9 @@ export function HouseNav({ member, section }: { member: Roommate; section: House
                   </span>
                   <span className={styles.mobileLinkText}>
                     <strong>{item.label}</strong>
-                    <small>{item.description}</small>
                   </span>
                   <span className={styles.mobileLinkEnd}>
                     {item.id === "snipes" && <SnipeCountBadge count={snipeCount} className={styles.mobileSnipeBadge} />}
-                    {active && <span className={styles.herePill}>Here</span>}
                   </span>
                 </Link>
               );

@@ -28,7 +28,6 @@ export function MemberMenu({ member, layout = "inline" }: { member: Roommate; la
         <Avatar name={member.name} />
         <div className={styles.identityText}>
           <span>{member.name}</span>
-          {layout === "mobile" && <small>Signed in</small>}
         </div>
       </div>
       <button type="button" onClick={() => void signOut()} disabled={pending}>{pending ? "Signing out…" : "Sign out"}</button>

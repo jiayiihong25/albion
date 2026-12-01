@@ -12,8 +12,7 @@ export function JoinForm({ next, spots }: { next: string; spots: OpenSpot[] }) {
   return (
     <form action={action} className={styles.form}>
       <input type="hidden" name="next" value={next} />
-      <fieldset className={styles.people} disabled={pending}>
-        <legend>Which one are you?</legend>
+      <fieldset className={styles.people} aria-labelledby="join-heading" disabled={pending}>
         {spots.map((spot) => (
           <label key={spot.id} className={styles.person}>
             <input type="radio" name="roommate" value={spot.id} required />
@@ -23,7 +22,7 @@ export function JoinForm({ next, spots }: { next: string; spots: OpenSpot[] }) {
         ))}
       </fieldset>
       <label htmlFor="code">House code</label>
-      <input id="code" name="code" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={200} placeholder="From the house group chat" required disabled={pending} aria-describedby="join-error" />
+      <input id="code" name="code" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={200} required disabled={pending} aria-describedby="join-error" />
       <p id="join-error" className={styles.error} role={state.error ? "alert" : undefined}>{state.error}</p>
       <button className={styles.submit} type="submit" disabled={pending}>{pending ? "Moving you in…" : "That’s me, let me in"}</button>
     </form>

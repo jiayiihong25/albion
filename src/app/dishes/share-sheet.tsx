@@ -60,7 +60,7 @@ export function DishShareSheet({ request, onClose }: { request: ShareRequest; on
 
   const title = request.justCheckedIn ? "Dishes done! Tell the house?" : "Share this clean sink";
   return (
-    <Sheet eyebrow="SHARE" title={title} description="Your photo stays private. The link shows a blurred peek, who washed and the points." onClose={onClose}>
+    <Sheet title={title} description="Your photo stays private. The link shows a blurred peek, who washed and the points." onClose={onClose}>
       <div className={styles.sharePreview} aria-busy={!imageReady}>
         {/* The card is already sized for the link preview; optimizing it again only delays it. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

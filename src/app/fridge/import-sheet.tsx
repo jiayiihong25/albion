@@ -84,7 +84,7 @@ export function ImportSheet({ today, defaults, memberName, onClose, onSave }: {
   const tally = LOCATIONS.map((location) => [location, included.filter((row) => row.location === location).reduce((sum, row) => sum + row.count, 0)] as const).filter(([, n]) => n);
 
   return (
-    <Sheet wide title="Check it over" eyebrow={`ADDING AS ${memberName.toUpperCase()}`} description="Untick anything that isn’t staying, and fix anything we guessed wrong." onClose={onClose}>
+    <Sheet wide title="Check it over" eyebrow={`ADDING AS ${memberName.toUpperCase()}`} onClose={onClose}>
       <div className={styles.reviewSummary}>
         <span className={styles.badge}>{total} item{total === 1 ? "" : "s"}</span>
         {tally.map(([location, n]) => <span key={location} className={styles.badge}>{LOCATION_ICONS[location]} {n} {LOCATION_LABELS[location].toLowerCase()}</span>)}

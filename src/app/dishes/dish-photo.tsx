@@ -38,6 +38,6 @@ export function DishPhoto({ photoPath, bucket = DISH_PHOTO_BUCKET, alt = "Photo 
 
   if (!photoPath) return <p className={styles.noPhoto}>No photo was saved with this earlier check-in.</p>;
   if (current?.error) return <div className={styles.savedPhoto} role="status"><p>The photo couldn’t load.</p><button className={styles.secondaryButton} onClick={() => setRetry((value) => value + 1)}>Retry photo</button></div>;
-  if (!current?.url) return <p className={styles.noPhoto} role="status">Loading the clean-sink photo…</p>;
+  if (!current?.url) return <p className={styles.noPhoto} role="status">Loading photo…</p>;
   return <div className={styles.savedPhoto}><Image src={current.url} alt={alt} width={640} height={480} unoptimized /><a href={current.url} target="_blank" rel="noreferrer">View full photo</a></div>;
 }
