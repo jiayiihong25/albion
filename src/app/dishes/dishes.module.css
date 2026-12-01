@@ -3,6 +3,7 @@
   --muted: #757b70;
   --line: #e4e5db;
   min-height: 100vh;
+  min-height: 100dvh;
   background: #f8f8f2;
   color: var(--ink);
   font-family: var(--font-geist-sans), sans-serif;
@@ -160,6 +161,27 @@
 .scoringNote { font-size: 9px; color: #8b9182; line-height: 1.8; padding: 17px 17px 20px; }
 .scoreError { margin: 0 16px 16px; font-size: 10px; line-height: 1.7; color: #9b6042; }
 .scoreError button { text-decoration: underline; margin-top: 6px; }
+.savedPhoto { width: 100%; margin-top: 22px; }
+.savedPhoto img { width: 100%; height: auto; max-height: 360px; object-fit: contain; border-radius: 9px; background: #f0f2ea; }
+.savedPhoto a { display: inline-block; margin-top: 9px; font-size: 11px; color: #637d4d; text-decoration: underline; text-underline-offset: 3px; }
+.savedPhoto .secondaryButton { margin-top: 10px; }
+
+/* ── Share sheet ──────────────────────────────────────────────── */
+.sharePreview { position: relative; aspect-ratio: 1200 / 630; border-radius: 16px; overflow: hidden; background: #eef2e6; display: grid; place-items: center; }
+.sharePreview img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 200ms ease; }
+.sharePreview .sharePreviewReady { opacity: 1; }
+.sharePreview span { font-size: 12px; color: var(--muted); padding: 0 24px; text-align: center; line-height: 1.6; }
+.shareActions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.shareActions .submitButton { margin-top: 0; padding: 14px 18px; font-size: 13px; }
+.shareActions .secondaryButton { margin-top: 0; width: 100%; padding: 12px 15px; font-size: 12px; background: #fffef8; }
+.shareActions .secondaryButton:disabled { opacity: .5; }
+.shareButton { margin-top: 14px; }
+.snipeChip { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; padding: 1px 6px; border: 1px solid #e6c9bd; border-radius: 99px; background: #fbf0ea; color: #8f4a3c; font-size: 9px; font-weight: 600; text-decoration: none; vertical-align: 1px; white-space: nowrap; }
+.snipeChip:hover { background: #f6e3da; }
+.bannerActions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.partnerPicker { display: grid; gap: 6px; padding: 12px; border: 1px solid #e0e5d5; border-radius: 8px; margin-bottom: 15px; font-size: 11px; font-weight: 550; }
+.partnerPicker select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid #d8dccd; border-radius: 6px; background: #fff; color: inherit; }
+.partnerPicker small { font-size: 9px; font-weight: 400; color: #87917b; }
 
 @media (min-width: 1200px) {
   .dayPerson { gap: 7px; }
@@ -214,7 +236,7 @@
 
   .workspace { display: flex; flex-direction: column; gap: 22px; margin-top: 22px; }
   .mainColumn { width: 100%; }
-  .sidebar { position: static; order: -1; width: 100%; }
+  .sidebar { position: static; width: 100%; }
 
   /* Mobile leaderboard: clean single-column scannable rows */
   .leaderboard { border-radius: 16px; }
@@ -230,7 +252,7 @@
   .rank { width: 18px; font-size: 11px; font-weight: 600; }
   .scorePerson strong { font-size: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
   .scorePerson small { font-size: 11px; margin-top: 3px; white-space: normal; line-height: 1.4; }
-  .snipeChip { margin-left: 2px; font-size: 10px; padding: 2px 7px; }
+  .snipeChip { margin-left: 4px; font-size: 12px; padding: 8px 12px; min-height: 44px; }
   .points { min-width: 34px; }
   .points strong { font-size: 22px; }
   .points small { font-size: 8px; }
@@ -245,14 +267,14 @@
   .calendarToolbar > div:first-child { flex: 1 0 100%; }
   .calendarToolbar h2 { font-size: 20px; }
   .weekControls { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; }
-  .weekControls button { min-width: 64px; height: 42px; font-size: 13px; font-weight: 550; border-radius: 9px; padding: 0 14px; }
+  .weekControls button { min-width: 64px; height: 44px; font-size: 13px; font-weight: 550; border-radius: 9px; padding: 0 14px; }
   .weekControls .thisWeek { padding: 0 12px; font-size: 13px; }
   .days { grid-template-columns: 1fr; gap: 8px; }
-  .day { display: grid; grid-template-columns: 48px 1fr auto; grid-template-rows: auto auto; column-gap: 14px; row-gap: 0; min-height: 76px; padding: 12px 14px; border-radius: 12px; align-items: center; }
+  .day { display: grid; grid-template-columns: 52px 1fr auto; grid-template-rows: auto auto; column-gap: 14px; row-gap: 0; min-height: 76px; padding: 12px 14px; border-radius: 12px; align-items: center; }
   .day:active:enabled { transform: scale(0.99); }
-  .dayDate { grid-column: 1; grid-row: 1; justify-content: flex-start; line-height: 1; font-size: 10px; }
+  .dayDate { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 3px; line-height: 1; font-size: 10px; }
   .dayNumber { grid-column: 1; grid-row: 2; font-size: 25px; line-height: 1.25; margin: 2px 0 0; }
-  .todayPill { position: absolute; right: 14px; top: 10px; font-size: 8px; padding: 2px 5px; }
+  .todayPill { position: static; font-size: 8px; padding: 2px 4px; line-height: 1.1; }
   .dayPerson { grid-column: 2; grid-row: 1 / 3; flex-direction: row; align-items: center; margin: 0; padding: 0; gap: 11px; font-size: 14px; }
   .dayPerson .avatar { width: 36px; height: 36px; font-size: 10px; }
   .dayPerson small { font-size: 11px; }
@@ -269,6 +291,9 @@
   .privacyNote { max-width: 100%; padding-top: 18px; font-size: 11px; }
   .checkInAction { border-left: 0; border-top: 1px solid var(--line); padding: 22px 20px; }
   .form select, .partnerPicker select { font-size: 16px; min-height: 44px; padding: 10px 12px; }
+  .photoPreview > div { flex-wrap: wrap; gap: 8px; padding: 10px 12px; font-size: 12px; }
+  .photoPreview button { min-height: 44px; padding: 8px 14px; border: 1px solid #d5dcc8; border-radius: 8px; background: #fffef9; color: var(--ink); font-size: 13px; font-weight: 550; text-decoration: none; }
+  .savedPhoto a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; margin-top: 10px; font-size: 13px; font-weight: 550; border: 1px solid #d5dcc8; border-radius: 8px; background: #fffef9; text-decoration: none; color: #3d5239; }
   .submitButton { min-height: 48px; font-size: 14px; border-radius: 10px; }
   .secondaryButton { min-height: 44px; font-size: 13px; border-radius: 10px; }
   .completedPanel, .futurePanel { min-height: 250px; padding: 16px 8px; }
@@ -293,25 +318,3 @@
 @media (prefers-reduced-motion: reduce) {
   .day, .photoDrop { transition: none; }
 }
-
-.savedPhoto { width: 100%; margin-top: 22px; }
-.savedPhoto img { width: 100%; height: auto; max-height: 360px; object-fit: contain; border-radius: 9px; background: #f0f2ea; }
-.savedPhoto a { display: inline-block; margin-top: 9px; font-size: 11px; color: #637d4d; text-decoration: underline; text-underline-offset: 3px; }
-.savedPhoto .secondaryButton { margin-top: 10px; }
-
-/* ── Share sheet ──────────────────────────────────────────────── */
-.sharePreview { position: relative; aspect-ratio: 1200 / 630; border-radius: 16px; overflow: hidden; background: #eef2e6; display: grid; place-items: center; }
-.sharePreview img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 200ms ease; }
-.sharePreview .sharePreviewReady { opacity: 1; }
-.sharePreview span { font-size: 12px; color: var(--muted); padding: 0 24px; text-align: center; line-height: 1.6; }
-.shareActions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
-.shareActions .submitButton { margin-top: 0; padding: 14px 18px; font-size: 13px; }
-.shareActions .secondaryButton { margin-top: 0; width: 100%; padding: 12px 15px; font-size: 12px; background: #fffef8; }
-.shareActions .secondaryButton:disabled { opacity: .5; }
-.shareButton { margin-top: 14px; }
-.snipeChip { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; padding: 1px 6px; border: 1px solid #e6c9bd; border-radius: 99px; background: #fbf0ea; color: #8f4a3c; font-size: 9px; font-weight: 600; text-decoration: none; vertical-align: 1px; white-space: nowrap; }
-.snipeChip:hover { background: #f6e3da; }
-.bannerActions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.partnerPicker { display: grid; gap: 6px; padding: 12px; border: 1px solid #e0e5d5; border-radius: 8px; margin-bottom: 15px; font-size: 11px; font-weight: 550; }
-.partnerPicker select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid #d8dccd; border-radius: 6px; background: #fff; color: inherit; }
-.partnerPicker small { font-size: 9px; font-weight: 400; color: #87917b; }
