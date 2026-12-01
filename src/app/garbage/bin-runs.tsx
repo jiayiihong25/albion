@@ -13,6 +13,7 @@ import { HouseArt } from "@/components/house-art";
 import { Avatar } from "../dishes/avatar";
 import { DishPhoto } from "../dishes/dish-photo";
 import { HouseLeaderboard } from "../dishes/leaderboard";
+import { GarbageDaySection } from "./garbage-day";
 import shell from "@/components/house-shell.module.css";
 import styles from "../dishes/dishes.module.css";
 import own from "./garbage.module.css";
@@ -167,8 +168,8 @@ export default function BinRuns({ member }: { member: Roommate }) {
       <div className={shell.shell}>
         <HouseNav member={member} section="garbage" />
         <header className={shell.header}>
-          <div><p className={shell.eyebrow}>TAKE IT OUT</p><h1>Bin runs<span>.</span></h1><p className={shell.subtitle}>Full bin in the kitchen? Take it to the outside cart, snap a photo, earn {BIN_RUN_POINTS} points toward the house score.</p></div>
-          <span className={shell.houseTag}><span /> SIX PEOPLE. TWO BINS.</span>
+          <div><p className={shell.eyebrow}>GARBAGE DAY &amp; BIN RUNS</p><h1>Bins &amp; curb night<span>.</span></h1><p className={shell.subtitle}>Curbside pickup for 38 Albion St (night-before check-ins: +4 solo or +2 each split) plus daily kitchen bin runs (+{BIN_RUN_POINTS} pts).</p></div>
+          <span className={shell.houseTag}><span /> ZONE B1 · LONDON ON</span>
         </header>
 
         {!isSupabaseConfigured ? <div className={styles.errorBanner} role="status"><strong>Connect the house</strong><p>Add your Supabase URL and public key to <code>.env.local</code>, then restart the dev server.</p></div>
@@ -177,6 +178,18 @@ export default function BinRuns({ member }: { member: Roommate }) {
 
         <div className={styles.workspace}>
           <div className={styles.mainColumn}>
+            <GarbageDaySection
+              member={member}
+              roommates={data?.roommates ?? []}
+              reloadKey={reload}
+              onScoreChange={() => setScoreRevision((value) => value + 1)}
+            />
+
+            <div className={own.sectionDivider}>
+              <p className={styles.eyebrow}>DAILY KITCHEN BINS</p>
+              <h2>Bin runs</h2>
+            </div>
+
             <div className={styles.notice} role="status" aria-live="polite">{notice}</div>
             <section className={styles.checkIn} aria-labelledby="bin-run-heading" aria-busy={isSupabaseConfigured && !data}>
               <div className={styles.checkInDetails}>

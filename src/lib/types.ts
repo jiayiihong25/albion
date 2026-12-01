@@ -32,6 +32,21 @@ export type BinRun = {
   created_at: string;
 };
 
+export type GarbageCollectionDay = {
+  collection_on: string;
+  has_garbage: boolean;
+  has_yard_waste: boolean;
+  holiday_shifted: boolean;
+};
+
+export type GarbageDayCheckIn = {
+  id: string;
+  collection_on: string;
+  roommate_id: string;
+  photo_path: string;
+  created_at: string;
+};
+
 export type FridgeLocation = "fridge" | "freezer" | "pantry" | "household";
 export type FridgeZone = "shelf" | "door" | "crisper";
 export type ExpirySource = "estimated" | "manual" | "none";

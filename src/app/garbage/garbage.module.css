@@ -28,3 +28,55 @@
 
 /* On phones the check-in comes first; the dish page leads with its leaderboard. */
 @media (max-width: 760px) { .sidebarLast { order: 1 !important; } }
+
+/* Garbage Day (38 Albion St · London Zone B1) */
+.garbageDayBlock { margin-bottom: 36px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+.liveCard { border-color: #9dc290 !important; background: linear-gradient(180deg, #f6faf1 0%, #fffef9 100%) !important; }
+.dayEyebrowRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.statusPill { display: inline-flex; align-items: center; font-size: 9px; font-weight: 650; letter-spacing: .8px; padding: 3px 8px; border-radius: 999px; background: #eceee3; color: #56604e; }
+.statusPillLive { background: #2f4d36; color: #fffef9; }
+
+.streamBadges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.streamBadge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 550; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fffef9; color: #2b3327; }
+.streamGarbage { background: #f2f1eb; border-color: #d6d4c8; }
+.streamRecycling { background: #e8f1f8; border-color: #c2d8ea; color: #1f4b6e; }
+.streamGreen { background: #e8f3e4; border-color: #bfd8b7; color: #264c29; }
+.streamYard { background: #f5efe2; border-color: #dfd0b2; color: #674b1e; }
+.streamShift { background: #fdf0e6; border-color: #ecc6a8; color: #8c4414; }
+
+.contributorsBox { margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fffef9; width: 100%; max-width: 390px; }
+.contributorsHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 650; letter-spacing: .7px; color: var(--muted); }
+.contributorsEmpty { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+.contributorsList { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.contributorsList li { padding-top: 8px; border-top: 1px solid #ecece2; }
+.contributorsList li:first-child { padding-top: 0; border-top: none; }
+
+.standbyPanel { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; border: 1px dashed #d5d7ca; border-radius: 12px; padding: 28px 20px; background: #fafaf4; min-height: 240px; }
+.standbyIcon { font-size: 46px; line-height: 1; margin-bottom: 4px; }
+.standbyPanel h3 { font-size: 17px; font-weight: 550; letter-spacing: -.2px; }
+.standbyPanel p { font-size: 12px; color: var(--muted); line-height: 1.5; max-width: 260px; }
+.pointsRuleRow { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.pointsRuleRow span { font-size: 11px; color: #3c4a35; background: #eef3e7; border: 1px solid #d4e0c8; border-radius: 999px; padding: 4px 10px; }
+
+.scheduleSection { margin-top: 22px; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fffef9; }
+.scheduleHeader { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.scheduleHeader h3 { font-size: 14px; font-weight: 550; letter-spacing: -.2px; margin-top: 4px; }
+.scheduleHint { font-size: 10px; color: var(--muted); }
+.scheduleList { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.scheduleList li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 11px; border-radius: 9px; border: 1px solid #ecece2; background: #fcfcf8; }
+.scheduleItemLive { background: #ecf3e6 !important; border-color: #b7cfa9 !important; }
+.scheduleDates strong { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 550; }
+.scheduleDates small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.liveDot { font-size: 9px; font-weight: 650; text-transform: uppercase; letter-spacing: .6px; background: #2f4d36; color: #fffef9; padding: 2px 6px; border-radius: 999px; }
+.scheduleStreams { display: flex; flex-wrap: wrap; gap: 5px; }
+.miniTag { font-size: 10px; font-weight: 550; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); }
+
+.pastSection { margin-top: 24px; }
+.pastSection h3 { font-size: 14px; font-weight: 550; letter-spacing: -.2px; margin-top: 4px; }
+.pastHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+.pastContributors { display: flex; flex-direction: column; gap: 8px; }
+.pastRowWrap { display: flex; flex-direction: column; gap: 4px; }
+
+.sectionDivider { margin-bottom: 14px; }
+.sectionDivider h2 { font-size: 16px; font-weight: 550; letter-spacing: -.3px; margin-top: 4px; }
+
