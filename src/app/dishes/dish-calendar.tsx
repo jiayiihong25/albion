@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -13,14 +12,13 @@ import {
 import styles from "./dishes.module.css";
 import { HouseLeaderboard } from "./leaderboard";
 import { Avatar } from "./avatar";
-import { MemberMenu } from "@/components/member-menu";
+import { HouseNav } from "@/components/house-nav";
 import { HouseArt } from "@/components/house-art";
 import { DISH_COMPLETION_COLUMNS, DISH_PHOTO_TYPES, saveDishCheckIn, validateDishPhoto } from "@/lib/dish-photos";
 import { DishPhoto } from "./dish-photo";
 import { AnimatePresence } from "motion/react";
 import { DishShareSheet, type ShareRequest } from "./share-sheet";
 import { SnipeSheet } from "@/app/snipes/snipe-sheet";
-import { SnipeBadge } from "@/app/snipes/snipe-badge";
 
 function subscribeToDate(onChange: () => void) {
   const timer = window.setInterval(onChange, 30_000);
@@ -254,10 +252,7 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
   return (
     <main className={styles.page}>
       <div className={styles.shell}>
-        <nav className={styles.nav} aria-label="House navigation">
-          <Link href="/" className={styles.brand}><HouseArt name="house" size={38} /> albion<span className={styles.brandDivider}>/</span><span className={styles.brandSection}>the house</span></Link>
-          <div className={styles.navActions}><Link href="/garbage" className={styles.navLink}><span aria-hidden="true">🗑️</span> Bins</Link><Link href="/snipes" className={styles.navLink} aria-label="Snipes"><span aria-hidden="true">📸</span> Snipes<SnipeBadge /></Link><Link href="/fridge" className={styles.navLink}><HouseArt name="fridge" size={25} /> Fridge</Link><MemberMenu member={member} /></div>
-        </nav>
+        <HouseNav member={member} section="dishes" />
 
         <header className={styles.header}>
           <div><p className={styles.eyebrow}>A CLEAN KITCHEN, A HAPPY HOUSE</p><h1>Dish duty<span>.</span></h1><p className={styles.subtitle}>A little rotation. A clean slate. Everyone does their part.</p></div>

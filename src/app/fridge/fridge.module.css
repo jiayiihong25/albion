@@ -244,16 +244,19 @@
   .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 28px; }
 }
 @media (max-width: 760px) {
-  .banner { padding: 20px; flex-wrap: wrap; gap: 17px; }
-  .bannerIntro { gap: 14px; }
-  .bannerArt { height: 62px; width: 62px; }
-  .bannerIntro h2 { font-size: 21px; }
-  .bannerIntro p:last-child { font-size: 11px; }
+  .banner { padding: 18px; flex-wrap: wrap; gap: 14px; border-radius: 14px; }
+  .bannerIntro { gap: 13px; }
+  .bannerArt { height: 56px; width: 56px; }
+  .bannerIntro h2 { font-size: 20px; }
+  .bannerIntro p:last-child { font-size: 12px; }
   .bannerActions { width: 100%; }
-  .bannerActions > * { flex: 1; }
-  .toolbar { flex-wrap: wrap; align-items: flex-end; margin-top: 30px; }
-  .toolbarEnd { align-items: flex-start; width: 100%; flex-direction: row-reverse; justify-content: space-between; flex-wrap: wrap; }
-  .stage { grid-template-columns: 1fr; gap: 34px; padding-top: 10px; }
+  .bannerActions > * { flex: 1; min-height: 44px; font-size: 13px; }
+  .toolbar { flex-wrap: wrap; align-items: flex-end; margin-top: 24px; gap: 14px; }
+  .toolbarEnd { align-items: flex-start; width: 100%; flex-direction: column; gap: 12px; }
+  .viewSwitch { width: 100%; }
+  .viewSwitch button { flex: 1; min-height: 40px; font-size: 13px; }
+  .legend { font-size: 11px; gap: 12px; }
+  .stage { grid-template-columns: 1fr; gap: 30px; padding-top: 10px; }
   .stageSide { padding-top: 0; }
   .appliance { padding: 10px; border-radius: 30px 30px 24px 24px; }
   .fridgeCompartment { min-height: 456px; }
@@ -263,8 +266,13 @@
   .clock { font-size: 22px; }
   .handle { right: 14px; width: 8px; }
   .tileIcon { font-size: 26px; }
-  .tileName { font-size: 8px; }
-  .sheet { padding: 10px 18px 22px; border-radius: 20px 20px 0 0; }
+  .tileName { font-size: 9px; }
+  .listItem strong { font-size: 14px; }
+  .listItem small { font-size: 11px; }
+  .smallButton { min-height: 36px; padding: 7px 12px; font-size: 12px; }
+  .sheet { padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; }
+  .input, .textarea { font-size: 16px; }
+  .closeButton { width: 38px; height: 38px; font-size: 16px; }
   .reviewRow { grid-template-columns: 22px 30px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 6px; }
   .reviewRow select { grid-column: 3; }
   .reviewRow input[type="date"] { grid-column: 3; }
@@ -274,7 +282,7 @@
   .bin { grid-template-columns: 1fr; }
   .fridgeLayout { grid-template-columns: 52px minmax(0, 1fr); }
   .stats { gap: 9px; }
-  .segmented button { font-size: 10px; }
+  .segmented button { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tileIcon, .stink::before, .stink::after, .rollingEgg, .flash, .highlight { animation: none !important; }

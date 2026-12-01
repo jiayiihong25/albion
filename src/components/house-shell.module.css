@@ -1,4 +1,4 @@
-/* The page frame shared by Home and the Fridge, matching the Dish duty design. */
+/* The page frame shared across Albion pages. */
 .page {
   --ink: #25382e;
   --muted: #757b70;
@@ -17,13 +17,23 @@
   outline: 3px solid #467e58;
   outline-offset: 3px;
 }
-.nav { display: flex; align-items: center; justify-content: space-between; padding: 27px 0; border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 680; letter-spacing: -1px; text-decoration: none; }
-.brandDivider { color: #bcc1b5; font-weight: 400; margin: 0 7px; }
-.brandSection { font-size: 13px; letter-spacing: 0; font-weight: 450; color: var(--muted); }
+
+/* ── Navigation ───────────────────────────────────────────────── */
+.nav { position: relative; z-index: 45; border-bottom: 1px solid var(--line); }
+.navBar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 27px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 680; letter-spacing: -1px; text-decoration: none; color: inherit; min-width: 0; }
+.brandArt { width: 38px; height: 38px; }
+.brandDivider { color: #bcc1b5; font-weight: 400; margin: 0 2px; }
+.brandSection { font-size: 13px; letter-spacing: 0; font-weight: 450; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .navActions { display: flex; align-items: center; gap: 24px; }
-.navLink { display: flex; gap: 10px; align-items: center; font-size: 13px; text-decoration: none; }
+.navLink { display: flex; gap: 10px; align-items: center; font-size: 13px; text-decoration: none; color: inherit; }
 .navLink:hover { text-decoration: underline; }
+
+/* Mobile-only controls (hidden on desktop) */
+.menuToggle { display: none; }
+.mobileMenu { display: none; }
+.menuBackdrop { display: none; }
+
 .header { padding: 48px 0 32px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
 .eyebrow { font-size: 10px; line-height: 1.5; letter-spacing: 1.7px; font-weight: 650; color: var(--muted); }
 .header h1 { font-size: clamp(44px, 5vw, 66px); line-height: 1.1; letter-spacing: -3px; font-weight: 570; margin: 12px 0 13px; }
@@ -31,20 +41,171 @@
 .subtitle { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .houseTag { display: flex; align-items: center; gap: 9px; font-size: 9px; font-weight: 600; letter-spacing: 1.4px; padding-top: 27px; white-space: nowrap; }
 .houseTag > span { height: 6px; width: 6px; border-radius: 50%; background: #709366; }
-.footer { display: flex; justify-content: space-between; gap: 15px; color: #929889; font-size: 9px; padding: 32px 0 30px; margin-top: 34px; border-top: 1px solid var(--line); }
+.footer { display: flex; justify-content: space-between; gap: 15px; color: #929889; font-size: 9px; padding: 32px 0 calc(30px + env(safe-area-inset-bottom, 0px)); margin-top: 34px; border-top: 1px solid var(--line); }
 
 @media (max-width: 1100px) { .shell { padding: 0 28px; } }
 @media (max-width: 760px) {
-  .shell { padding: 0 22px; }
-  .nav { padding: 20px 0; }
-  .header { padding-top: 32px; padding-bottom: 26px; }
-  .header h1 { letter-spacing: -2px; }
+  .shell { padding: 0 20px; }
+
+  /* Sticky full-bleed mobile header */
+  .nav {
+    position: sticky;
+    top: 0;
+    margin: 0 -20px;
+    padding: 0 20px;
+    background: #f8f8f2f2;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .navOpen { background: #fffef9; }
+  .navBar { padding: 12px 0; gap: 12px; }
+  .brand { gap: 8px; font-size: 20px; letter-spacing: -.8px; }
+  .brandArt { width: 32px; height: 32px; }
+  .brandDivider { margin: 0; }
+  .brandSection { font-size: 12px; }
+  .navActions { display: none; }
+
+  /* Hamburger button */
+  .menuToggle {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 1px solid #dce0d3;
+    border-radius: 12px;
+    background: #fffef9;
+    color: var(--ink);
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .menuToggle:hover { background: #f1f4e8; }
+  .menuToggle[aria-expanded="true"] { background: #e9eedf; border-color: #c2cfb5; }
+
+  .hamburger {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 18px;
+    height: 18px;
+  }
+  .hamburger span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 180ms ease, opacity 140ms ease;
+    transform-origin: center;
+  }
+  .menuToggle[aria-expanded="true"] .hamburger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .menuToggle[aria-expanded="true"] .hamburger span:nth-child(2) { opacity: 0; }
+  .menuToggle[aria-expanded="true"] .hamburger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .menuToggleBadge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: #b4553f;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: 0 0 0 2px #f8f8f2;
+  }
+
+  /* Scrim behind the open dropdown */
+  .menuBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: #1d2b234d;
+    animation: fadeIn 150ms ease;
+  }
+
+  /* Dropdown panel */
+  .mobileMenu {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 46;
+    background: #fffef9;
+    border-bottom: 1px solid #d9ded0;
+    border-radius: 0 0 20px 20px;
+    box-shadow: 0 22px 44px -16px #1d2b2345;
+    padding: 12px 16px 18px;
+    max-height: calc(100dvh - 70px);
+    overflow-y: auto;
+    animation: dropIn 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .mobileMenu[hidden] { display: none; }
+
+  .mobileLinks { display: flex; flex-direction: column; gap: 4px; }
+  .mobileLink {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 54px;
+    padding: 9px 12px;
+    border-radius: 13px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: background-color 100ms ease;
+  }
+  .mobileLink:hover { background: #f3f6eb; }
+  .mobileLinkActive { background: #e9eedf; }
+  .mobileLinkActive:hover { background: #e3ead6; }
+  .mobileLinkIcon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #f4f6ec;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    line-height: 1;
+  }
+  .mobileLinkActive .mobileLinkIcon { background: #fffef9; }
+  .mobileLinkText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mobileLinkText strong { font-size: 15px; font-weight: 600; letter-spacing: -.2px; line-height: 1.2; }
+  .mobileLinkText small { font-size: 12px; color: var(--muted); line-height: 1.3; }
+  .mobileLinkEnd { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .mobileSnipeBadge { margin-left: 0 !important; min-width: 20px !important; height: 20px !important; font-size: 11px !important; }
+  .herePill {
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: .4px;
+    color: #3a5a35;
+    background: #fffef9;
+    border: 1px solid #cdd8c0;
+    border-radius: 99px;
+    padding: 3px 9px;
+  }
+  .mobileMember { margin-top: 12px; padding-top: 12px; border-top: 1px solid #eaebe2; }
+
+  .header { padding: 22px 0 18px; }
+  .header h1 { font-size: clamp(34px, 9vw, 44px); letter-spacing: -1.8px; margin: 8px 0 9px; }
+  .subtitle { font-size: 13px; line-height: 1.55; }
   .houseTag { display: none; }
+  .footer { font-size: 10px; flex-direction: column; gap: 6px; padding-top: 22px; margin-top: 26px; }
 }
 @media (max-width: 400px) {
-  .navActions { gap: 13px; }
-  .brandSection, .brandDivider { display: none; }
-  .navLink span { display: none; }
   .shell { padding: 0 16px; }
-  .footer { flex-direction: column; gap: 6px; }
+  .nav { margin: 0 -16px; padding: 0 16px; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .menuToggle, .hamburger span, .mobileMenu, .menuBackdrop, .mobileLink { animation: none; transition: none; }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }

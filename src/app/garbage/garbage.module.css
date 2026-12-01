@@ -27,4 +27,25 @@
 .recentPhoto { max-width: 360px; margin-top: 4px; }
 
 /* On phones the check-in comes first; the dish page leads with its leaderboard. */
-@media (max-width: 760px) { .sidebarLast { order: 1 !important; } }
+@media (max-width: 760px) {
+  .sidebarLast { order: 1 !important; }
+  .todayBins { max-width: 100%; }
+  .todayBins li { padding: 12px 14px; font-size: 13px; }
+  .todayBins small { font-size: 11px; }
+  .binOption { padding: 14px; min-height: 52px; border-radius: 11px; }
+  .binOption strong { font-size: 14px; }
+  .binOption small { font-size: 11px; }
+  .recentRow { font-size: 13px; }
+  .recentRow small { font-size: 11px; }
+  .recentRow button {
+    font-size: 12px;
+    font-weight: 550;
+    text-decoration: none;
+    border: 1px solid #dce0d3;
+    border-radius: 8px;
+    background: #fffef9;
+    padding: 8px 12px;
+    min-height: 36px;
+  }
+  .recentPhoto { max-width: 100%; }
+}
