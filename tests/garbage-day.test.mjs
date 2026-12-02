@@ -30,6 +30,7 @@ const migrations = [
   "0011_dish_snipes.sql",
   "0012_dish_collabs.sql",
   "0013_garbage_day.sql",
+  "0014_garbage_day_backfill.sql",
 ];
 const names = ["Alex", "Anson", "Brandon", "Jiayi", "Kevin", "Vincent"];
 const userId = (name) => `10000000-0000-0000-0000-${String(names.indexOf(name) + 1).padStart(12, "0")}`;
@@ -58,8 +59,9 @@ before(async () => {
   for (const filename of migrations) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${filename}`, import.meta.url), "utf8"));
   }
-  // Re-running 0013 must be safe for dashboard setup retries.
+  // Re-running 0013 and 0014 must be safe for dashboard setup retries.
   await db.exec(await readFile(new URL("../supabase/migrations/0013_garbage_day.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/0014_garbage_day_backfill.sql", import.meta.url), "utf8"));
   people = Object.fromEntries((await db.query("select id, name from public.roommates")).rows.map((row) => [row.name, row.id]));
   for (const name of names) {
     await db.query("insert into auth.users(id) values ($1)", [userId(name)]);
@@ -196,7 +198,30 @@ test("multiple housemates can contribute to the same garbage night, once per per
   assert.equal((await db.query("delete from storage.objects where name=$1 returning id", [dupPhoto])).rows.length, 1);
 
   await as("Jiayi");
-  assert.equal((await db.query("select * from public.garbage_day_check_ins")).rows.length, 3);
+  assert.equal((await db.query("select * from public.garbage_day_check_ins where collection_on = $1", [tomorrowCollection])).rows.length, 3);
+});
+
+test("manual backfill records 2026-12-01 (Jiayi + Vincent) and 2026-11-24 (Jiayi + Kevin) without photos", async () => {
+  await as("Jiayi");
+  const rows = (await db.query(`
+    select c.collection_on::text, r.name, c.photo_path
+    from public.garbage_day_check_ins c
+    join public.roommates r on r.id = c.roommate_id
+    where c.collection_on in ('2026-12-01', '2026-11-24')
+    order by c.collection_on, r.name
+  `)).rows;
+  assert.deepEqual(rows, [
+    { collection_on: "2026-11-24", name: "Jiayi", photo_path: null },
+    { collection_on: "2026-11-24", name: "Kevin", photo_path: null },
+    { collection_on: "2026-12-01", name: "Jiayi", photo_path: null },
+    { collection_on: "2026-12-01", name: "Vincent", photo_path: null },
+  ]);
+
+  const checkIns = (await db.query("select collection_on::text, roommate_id from public.garbage_day_check_ins")).rows;
+  const totals = scoreGarbageDayCheckIns(checkIns);
+  assert.deepEqual(totals.get(people.Jiayi), { events: 2, points: 4 });
+  assert.deepEqual(totals.get(people.Vincent), { events: 1, points: 2 });
+  assert.deepEqual(totals.get(people.Kevin), { events: 1, points: 2 });
 });
 
 test("check-ins are only accepted on the night before a scheduled collection day", async () => {

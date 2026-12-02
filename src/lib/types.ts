@@ -43,7 +43,7 @@ export type GarbageDayCheckIn = {
   id: string;
   collection_on: string;
   roommate_id: string;
-  photo_path: string;
+  photo_path: string | null;
   created_at: string;
 };
 

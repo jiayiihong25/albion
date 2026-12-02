@@ -342,13 +342,15 @@ export function GarbageDaySection({
                           <Avatar name={name} />
                           <span>
                             <strong>{name}</strong>
-                            <small>{timeFormat.format(new Date(entry.created_at))} · +{livePointsEach} pts</small>
+                            <small>{entry.photo_path ? timeFormat.format(new Date(entry.created_at)) : "Manual entry"} · +{livePointsEach} pts</small>
                           </span>
-                          <button type="button" aria-expanded={openPhoto === entry.id} onClick={() => setOpenPhoto((current) => current === entry.id ? null : entry.id)}>
-                            {openPhoto === entry.id ? "Hide photo" : "Photo"}
-                          </button>
+                          {entry.photo_path && (
+                            <button type="button" aria-expanded={openPhoto === entry.id} onClick={() => setOpenPhoto((current) => current === entry.id ? null : entry.id)}>
+                              {openPhoto === entry.id ? "Hide photo" : "Photo"}
+                            </button>
+                          )}
                         </div>
-                        {openPhoto === entry.id && (
+                        {entry.photo_path && openPhoto === entry.id && (
                           <div className={own.recentPhoto}>
                             <DishPhoto photoPath={entry.photo_path} bucket={GARBAGE_DAY_PHOTO_BUCKET} alt={`${name}’s garbage night photo`} />
                           </div>
@@ -506,13 +508,15 @@ export function GarbageDaySection({
                           <Avatar name={name} />
                           <span>
                             <strong>{name}</strong>
-                            <small>{timeFormat.format(new Date(entry.created_at))} · +{group.pointsEach} pts</small>
+                            <small>{entry.photo_path ? timeFormat.format(new Date(entry.created_at)) : "Manual entry"} · +{group.pointsEach} pts</small>
                           </span>
-                          <button type="button" aria-expanded={openPhoto === entry.id} onClick={() => setOpenPhoto((current) => current === entry.id ? null : entry.id)}>
-                            {openPhoto === entry.id ? "Hide photo" : "Photo"}
-                          </button>
+                          {entry.photo_path && (
+                            <button type="button" aria-expanded={openPhoto === entry.id} onClick={() => setOpenPhoto((current) => current === entry.id ? null : entry.id)}>
+                              {openPhoto === entry.id ? "Hide photo" : "Photo"}
+                            </button>
+                          )}
                         </div>
-                        {openPhoto === entry.id && (
+                        {entry.photo_path && openPhoto === entry.id && (
                           <div className={own.recentPhoto}>
                             <DishPhoto photoPath={entry.photo_path} bucket={GARBAGE_DAY_PHOTO_BUCKET} alt={`${name}’s garbage night photo`} />
                           </div>
