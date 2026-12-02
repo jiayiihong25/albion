@@ -45,6 +45,7 @@
 .footer { display: flex; justify-content: space-between; gap: 15px; color: #929889; font-size: 9px; padding: 32px 0 calc(30px + env(safe-area-inset-bottom, 0px)); margin-top: 34px; border-top: 1px solid var(--line); }
 
 @media (max-width: 1100px) { .shell { padding: 0 28px; } }
+@media (max-width: 960px) { .navActions { gap: 16px; } .navLink { gap: 7px; } }
 @media (max-width: 760px) {
   .shell { padding: 0 20px; }
 

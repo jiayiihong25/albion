@@ -14,6 +14,7 @@ const SECTIONS = {
   garbage: "the bins",
   snipes: "the snipes",
   fridge: "the fridge",
+  leaderboard: "leaderboard",
 } as const;
 
 export type HouseSection = keyof typeof SECTIONS;
@@ -23,13 +24,14 @@ const NAV_ITEMS: {
   href: string;
   label: string;
   shortLabel: string;
-  icon: { kind: "art"; name: "house" | "dishes" | "fridge" } | { kind: "emoji"; value: string };
+  icon: { kind: "art"; name: "house" | "dishes" | "fridge" | "trophy" } | { kind: "emoji"; value: string };
 }[] = [
   { id: "home", href: "/", label: "Home", shortLabel: "Home", icon: { kind: "art", name: "house" } },
   { id: "dishes", href: "/dishes", label: "Dish duty", shortLabel: "Dishes", icon: { kind: "art", name: "dishes" } },
   { id: "garbage", href: "/garbage", label: "Bin runs", shortLabel: "Bins", icon: { kind: "emoji", value: "🗑️" } },
   { id: "snipes", href: "/snipes", label: "Snipes", shortLabel: "Snipes", icon: { kind: "emoji", value: "📸" } },
   { id: "fridge", href: "/fridge", label: "The fridge", shortLabel: "Fridge", icon: { kind: "art", name: "fridge" } },
+  { id: "leaderboard", href: "/leaderboard", label: "Leaderboard", shortLabel: "Leaderboard", icon: { kind: "art", name: "trophy" } },
 ];
 
 export function HouseNav({ member, section }: { member: Roommate; section: HouseSection }) {
