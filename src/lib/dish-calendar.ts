@@ -1,4 +1,4 @@
-import type { DishCompletion, Roommate } from "./types";
+import type { DishCompletion, DishSwap, Roommate } from "./types";
 
 export const HOUSE_TIME_ZONE = "America/Toronto";
 /** A dish day runs until this hour the next morning, so after-midnight cleanups still count for the night before. */
@@ -13,17 +13,19 @@ export const DISH_ROTATION = [
   { name: "Vincent", day: "Saturday", avatar: "/avatars/vincent.png", color: "#eedce2" },
 ] as const;
 
-/** The first week the leaderboard scores; missed shifts before this never count. */
+export type RotationPerson = (typeof DISH_ROTATION)[number];
+
+/** The first week the leaderboard scores; missed weeks before this never count. */
 export const DISH_SCORING_STARTS = "2026-10-19";
 
 export type DishStatus = "done" | "due" | "missed" | "upcoming";
 
-export const DISH_POINTS = { onTime: 3, late: 1, splitOnTime: 2, splitLate: 1 } as const;
+export const DISH_POINTS = { onTime: 3, late: 1, splitOnTime: 2, splitLate: 1, missedWeek: 2 } as const;
 
 type ScoredCompletion = Pick<DishCompletion, "performed_on" | "roommate_id" | "created_at"> & { partner_id?: string | null };
 
 export function buildDishLeaderboard(roommates: Pick<Roommate, "id" | "name">[], completions: ScoredCompletion[], now = new Date()) {
-  const missed = missedShifts(completions, now);
+  const missed = missedWeeks(roommates, completions, now);
   const scores = DISH_ROTATION.map((person) => {
     const roommate = roommates.find((r) => r.name === person.name);
     let onTime = 0;
@@ -43,7 +45,8 @@ export function buildDishLeaderboard(roommates: Pick<Roommate, "id" | "name">[],
     // A roommate who isn't connected yet can't be docked.
     const missedCount = roommate ? missed.get(person.name) ?? 0 : 0;
     const points = onTime * DISH_POINTS.onTime + late * DISH_POINTS.late
-      + splitOnTime * DISH_POINTS.splitOnTime + splitLate * DISH_POINTS.splitLate - missedCount;
+      + splitOnTime * DISH_POINTS.splitOnTime + splitLate * DISH_POINTS.splitLate
+      - missedCount * DISH_POINTS.missedWeek;
     return { ...person, onTime, late, splitOnTime, splitLate, missed: missedCount, points };
   }).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
   return scores.map((person) => ({
@@ -53,23 +56,63 @@ export function buildDishLeaderboard(roommates: Pick<Roommate, "id" | "name">[],
 }
 
 /**
- * A shift nobody checked in for before its week closed (8am the Monday after) costs
- * the scheduled roommate a point. Covering it, or a late check-in that same week, clears it.
+ * A closed week (ending 8am the Monday after) where a roommate didn't complete at
+ * least one dish check-in (solo, covering, swapped, Sunday, or split partner)
+ * costs them 2 points.
  */
-function missedShifts(completions: Pick<DishCompletion, "performed_on" | "created_at">[], now: Date) {
+function missedWeeks(
+  roommates: Pick<Roommate, "id" | "name">[],
+  completions: ScoredCompletion[],
+  now: Date,
+) {
   const missed = new Map<string, number>();
   const openWeek = startOfWeek(houseDishDay(now));
+  const roommateByName = new Map(roommates.map((r) => [r.name, r.id]));
   for (let week = DISH_SCORING_STARTS; week < openWeek; week = addDays(week, 7)) {
     const sunday = addDays(week, 6);
-    for (let i = 0; i < 6; i++) {
-      const day = addDays(week, i);
-      const person = scheduledRoommate(day);
-      if (!person) continue;
-      const resolved = completions.some((c) => c.performed_on === day && houseDishDay(new Date(c.created_at)) <= sunday);
-      if (!resolved) missed.set(person.name, (missed.get(person.name) ?? 0) + 1);
+    for (const person of DISH_ROTATION) {
+      const roommateId = roommateByName.get(person.name);
+      if (!roommateId) continue;
+      const contributed = completions.some(
+        (c) =>
+          c.performed_on >= week &&
+          c.performed_on <= sunday &&
+          (c.roommate_id === roommateId || c.partner_id === roommateId) &&
+          houseDishDay(new Date(c.created_at)) <= sunday,
+      );
+      if (!contributed) missed.set(person.name, (missed.get(person.name) ?? 0) + 1);
     }
   }
   return missed;
+}
+
+/** Resolves a Mon–Sat week's effective dish assignments after applying swaps in order. */
+export function resolveWeekSchedule(
+  weekStart: string,
+  swaps: Pick<DishSwap, "day_a" | "day_b">[],
+): Map<string, RotationPerson> {
+  const assignments = new Map<string, RotationPerson>();
+  for (let i = 0; i < 6; i++) {
+    assignments.set(addDays(weekStart, i), DISH_ROTATION[i]);
+  }
+  for (const swap of swaps) {
+    const personA = assignments.get(swap.day_a);
+    const personB = assignments.get(swap.day_b);
+    if (!personA || !personB) continue;
+    assignments.set(swap.day_a, personB);
+    assignments.set(swap.day_b, personA);
+  }
+  return assignments;
+}
+
+/** Returns who is effectively on duty for `date` after applying that week's swaps (null on Sunday). */
+export function effectiveRoommate(
+  date: string,
+  swaps: Pick<DishSwap, "day_a" | "day_b">[],
+): RotationPerson | null {
+  const base = scheduledRoommate(date);
+  if (!base) return null;
+  return resolveWeekSchedule(startOfWeek(date), swaps).get(date) ?? base;
 }
 
 /** Calendar math uses UTC noon so DST and the viewer's timezone cannot shift a day. */

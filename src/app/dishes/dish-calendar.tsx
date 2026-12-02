@@ -4,10 +4,10 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import type { DishCompletion, Roommate } from "@/lib/types";
+import type { DishCompletion, DishSwap, Roommate } from "@/lib/types";
 import {
-  addDays, calendarDate, DISH_POINTS, DISH_ROTATION, dishStatus, formatCalendarDate, HOUSE_TIME_ZONE,
-  houseDishDay, houseToday, scheduledRoommate, startOfWeek, weekLabel,
+  addDays, calendarDate, DISH_POINTS, DISH_ROTATION, dishStatus, effectiveRoommate, formatCalendarDate, HOUSE_TIME_ZONE,
+  houseDishDay, houseToday, resolveWeekSchedule, scheduledRoommate, startOfWeek, weekLabel,
 } from "@/lib/dish-calendar";
 import styles from "./dishes.module.css";
 import { HouseLeaderboard } from "./leaderboard";
@@ -15,6 +15,7 @@ import { Avatar } from "./avatar";
 import { HouseNav } from "@/components/house-nav";
 import { HouseArt } from "@/components/house-art";
 import { DISH_COMPLETION_COLUMNS, DISH_PHOTO_TYPES, saveDishCheckIn, validateDishPhoto } from "@/lib/dish-photos";
+import { DISH_SWAP_COLUMNS, swapDishDays, undoDishSwap } from "@/lib/dish-swaps";
 import { DishPhoto } from "./dish-photo";
 import { AnimatePresence } from "motion/react";
 import { DishShareSheet, type ShareRequest } from "./share-sheet";
@@ -37,6 +38,8 @@ type WeekData = {
   week: string;
   roommates: Roommate[];
   completions: DishCompletion[];
+  swaps: DishSwap[];
+  swapsAvailable: boolean;
   error: string | null;
   needsMigration: string | null;
 };
@@ -49,6 +52,7 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
   const [weekOffset, setWeekOffset] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [weekData, setWeekData] = useState<WeekData | null>(null);
+  const [todaySwaps, setTodaySwaps] = useState<DishSwap[]>([]);
   const [reload, setReload] = useState(0);
   const [scoreRevision, setScoreRevision] = useState(0);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
@@ -59,28 +63,41 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
   const [notice, setNotice] = useState("");
   const [shareRequest, setShareRequest] = useState<ShareRequest | null>(null);
   const [partnerId, setPartnerId] = useState("");
+  const [swapTargetDay, setSwapTargetDay] = useState("");
+  const [swapping, setSwapping] = useState(false);
+  const [swapError, setSwapError] = useState<string | null>(null);
   const [sniping, setSniping] = useState(false);
   const openedInitialDay = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const photoRequest = useRef(0);
   const submitting = useRef(false);
-  const week = today ? addDays(startOfWeek(today), weekOffset * 7) : "";
+  const openWeek = today ? startOfWeek(today) : "";
+  const week = openWeek ? addDays(openWeek, weekOffset * 7) : "";
   const selectedDate = !week ? "" : selected && selected >= week && selected <= addDays(week, 6)
     ? selected : weekOffset === 0 ? today : week;
   const data = weekData?.week === week ? weekData : null;
   const ready = Boolean(data && !data.error && !data.needsMigration);
   const days = week ? Array.from({ length: 7 }, (_, i) => addDays(week, i)) : [];
   const completions = data?.completions ?? [];
+  const swaps = useMemo(() => data?.swaps ?? [], [data?.swaps]);
+  const weekSchedule = useMemo(() => (week ? resolveWeekSchedule(week, swaps) : new Map()), [week, swaps]);
   const selectedCompletion = completions.find((entry) => entry.performed_on === selectedDate);
-  const assigned = selectedDate ? scheduledRoommate(selectedDate) : null;
+  const assigned = selectedDate ? (weekSchedule.get(selectedDate) ?? null) : null;
+  const defaultAssigned = selectedDate ? scheduledRoommate(selectedDate) : null;
   const selectedRoommate = member;
   // An early riser can still check in for the calendar day before the 8am rollover.
   const isFuture = selectedDate > calendarToday;
+  const isWeekOpen = Boolean(week && openWeek && week >= openWeek);
   const washedCount = completions.length;
   const dueCount = ready ? days.filter((day) => day <= today && !completions.some((entry) => entry.performed_on === day)).length : 0;
-  const todayPerson = today ? scheduledRoommate(today) : null;
-  const todayComplete = completions.some((entry) => entry.performed_on === today);
   const isThisWeek = weekOffset === 0;
+  const todayPerson = today ? effectiveRoommate(today, isThisWeek ? swaps : todaySwaps) : null;
+  const todayComplete = completions.some((entry) => entry.performed_on === today);
+  const swapOptions = ready && isWeekOpen && assigned && !selectedCompletion
+    ? days
+      .filter((day) => day !== selectedDate && weekSchedule.has(day) && !completions.some((entry) => entry.performed_on === day))
+      .map((day) => ({ day, person: weekSchedule.get(day)! }))
+    : [];
 
   useEffect(() => {
     if (!supabase || !week) return;
@@ -89,29 +106,35 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
     let active = true;
     async function loadWeek() {
       try {
-        const [people, entries] = await Promise.all([
+        const [people, entries, swapEntries] = await Promise.all([
           supabase!.from("roommates").select("*").in("name", DISH_ROTATION.map((p) => p.name)).order("name").abortSignal(controller.signal),
           supabase!.from("dish_completions").select(DISH_COMPLETION_COLUMNS)
             .gte("performed_on", week).lte("performed_on", addDays(week, 6)).order("performed_on").abortSignal(controller.signal),
+          supabase!.from("dish_swaps").select(DISH_SWAP_COLUMNS)
+            .eq("week_start", week).order("created_at").order("id").abortSignal(controller.signal),
         ]);
         if (!active) return;
         const missingTable = ["PGRST205", "42P01"].includes(entries.error?.code ?? "");
         const missingNames = !people.error && (people.data?.length ?? 0) !== DISH_ROTATION.length;
         const missingPhoto = ["42703", "PGRST204"].includes(entries.error?.code ?? "");
+        const missingSwapsTable = ["PGRST205", "42P01"].includes(swapEntries.error?.code ?? "");
+        const loadedSwaps = missingSwapsTable ? [] : ((swapEntries.data ?? []) as DishSwap[]);
+        if (week === openWeek) setTodaySwaps(loadedSwaps);
         setWeekData({
           week, roommates: people.data ?? [], completions: entries.data ?? [],
+          swaps: loadedSwaps, swapsAvailable: !missingSwapsTable,
           needsMigration: missingTable || missingNames ? "0002_dish_calendar.sql" : missingPhoto ? "0005_direct_dish_check_ins.sql" : null,
-          error: missingTable || missingPhoto ? null : people.error?.message ?? entries.error?.message ?? null,
+          error: missingTable || missingPhoto ? null : people.error?.message ?? entries.error?.message ?? (missingSwapsTable ? null : swapEntries.error?.message ?? null),
         });
       } catch {
-        if (active) setWeekData({ week, roommates: [], completions: [], error: "We couldn’t reach the house calendar. Check your connection and try again.", needsMigration: null });
+        if (active) setWeekData({ week, roommates: [], completions: [], swaps: [], swapsAvailable: false, error: "We couldn’t reach the house calendar. Check your connection and try again.", needsMigration: null });
       } finally {
         window.clearTimeout(timeout);
       }
     }
     void loadWeek();
     return () => { active = false; controller.abort(); window.clearTimeout(timeout); };
-  }, [supabase, week, reload]);
+  }, [supabase, week, openWeek, reload]);
 
   useEffect(() => {
     function refresh() { if (!submitting.current) setReload((value) => value + 1); }
@@ -146,11 +169,13 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
     setCheckingPhoto(false);
     setFormError(null);
     setPartnerId("");
+    setSwapTargetDay("");
+    setSwapError(null);
     if (fileInput.current) fileInput.current.value = "";
   }
 
   function selectDay(day: string) {
-    if (saving) return;
+    if (saving || swapping) return;
     resetAttachment();
     setSelected(day);
     setNotice("");
@@ -167,7 +192,7 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
   }
 
   function changeWeek(offset: number) {
-    if (saving || !today) return;
+    if (saving || swapping || !today) return;
     resetAttachment();
     setNotice("");
     setWeekOffset(offset);
@@ -241,6 +266,61 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
     }
   }
 
+  async function handleSwapDay(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (swapping || saving || !supabase || !ready || !selectedDate || !swapTargetDay) return;
+    setSwapping(true);
+    setSwapError(null);
+    setNotice("");
+    try {
+      const fromPerson = weekSchedule.get(selectedDate)?.name;
+      const toPerson = weekSchedule.get(swapTargetDay)?.name;
+      const result = await swapDishDays(supabase, selectedDate, swapTargetDay);
+      if (!result.ok) {
+        setSwapError(result.message);
+        return;
+      }
+      const saved = result.swap;
+      setWeekData((previous) => previous?.week === week
+        ? { ...previous, swaps: [...previous.swaps, saved] }
+        : previous);
+      if (isThisWeek) setTodaySwaps((previous) => [...previous, saved]);
+      const fromLabel = formatCalendarDate(selectedDate, { weekday: "short", month: "short", day: "numeric" });
+      const toLabel = formatCalendarDate(swapTargetDay, { weekday: "short", month: "short", day: "numeric" });
+      setNotice(`Swapped ${fromLabel} (${fromPerson ?? ""}) and ${toLabel} (${toPerson ?? ""}).`);
+      setSwapTargetDay("");
+    } catch {
+      setSwapError("We couldn’t save that swap. Check your connection and try again.");
+    } finally {
+      setSwapping(false);
+    }
+  }
+
+  async function handleUndoSwap(swap: DishSwap) {
+    if (swapping || saving || !supabase || !ready) return;
+    setSwapping(true);
+    setSwapError(null);
+    setNotice("");
+    try {
+      const result = await undoDishSwap(supabase, swap.id);
+      if (!result.ok) {
+        setSwapError(result.message);
+        return;
+      }
+      setWeekData((previous) => previous?.week === week
+        ? { ...previous, swaps: previous.swaps.filter((entry) => entry.id !== swap.id) }
+        : previous);
+      if (isThisWeek) setTodaySwaps((previous) => previous.filter((entry) => entry.id !== swap.id));
+      const aLabel = formatCalendarDate(swap.day_a, { weekday: "short", month: "short", day: "numeric" });
+      const bLabel = formatCalendarDate(swap.day_b, { weekday: "short", month: "short", day: "numeric" });
+      setNotice(`Undid swap between ${aLabel} and ${bLabel}.`);
+    } catch {
+      setSwapError("We couldn’t undo that swap. Check your connection and try again.");
+    } finally {
+      setSwapping(false);
+    }
+  }
+
   const nameOf = (id: string | null | undefined) => id ? data?.roommates.find((r) => r.id === id)?.name : undefined;
   const washerNames = (completion: DishCompletion) => {
     const washer = nameOf(completion.roommate_id) ?? "A housemate";
@@ -271,7 +351,7 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
         <section className={styles.calendar} aria-labelledby="calendar-heading">
           <div className={styles.calendarToolbar}>
             <div><p className={styles.eyebrow}>{isThisWeek ? "THIS WEEK" : weekOffset < 0 ? "PAST WEEK" : "COMING UP"}</p><h2 id="calendar-heading">{week ? weekLabel(week) : "Weekly rotation"}</h2></div>
-            <div className={styles.weekControls}><button type="button" aria-label="Previous week" disabled={!today || saving} onClick={() => changeWeek(weekOffset - 1)}><span>Prev</span></button><button type="button" className={styles.thisWeek} disabled={!today || saving || isThisWeek} onClick={() => changeWeek(0)}>This week</button><button type="button" aria-label="Next week" disabled={!today || saving} onClick={() => changeWeek(weekOffset + 1)}><span>Next</span></button></div>
+            <div className={styles.weekControls}><button type="button" aria-label="Previous week" disabled={!today || saving || swapping} onClick={() => changeWeek(weekOffset - 1)}><span>Prev</span></button><button type="button" className={styles.thisWeek} disabled={!today || saving || swapping || isThisWeek} onClick={() => changeWeek(0)}>This week</button><button type="button" aria-label="Next week" disabled={!today || saving || swapping} onClick={() => changeWeek(weekOffset + 1)}><span>Next</span></button></div>
           </div>
 
           {!isSupabaseConfigured ? <div className={styles.errorBanner} role="status"><strong>Connect the house calendar</strong><p>Add your Supabase URL and public key to <code>.env.local</code>, then restart the dev server.</p></div>
@@ -280,14 +360,22 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
 
           <div className={styles.days} aria-busy={isSupabaseConfigured && !data}>
             {days.map((day) => {
-              const person = scheduledRoommate(day);
+              const defaultPerson = scheduledRoommate(day);
+              const person = weekSchedule.get(day) ?? null;
               const completion = completions.find((entry) => entry.performed_on === day);
               const status = dishStatus(day, today, Boolean(completion));
               const state = ready ? status : "unavailable";
               const actualPerson = completion ? nameOf(completion.roommate_id) : null;
               const splitWith = completion ? nameOf(completion.partner_id) : null;
-              const sublabel = completion && actualPerson && splitWith ? `${actualPerson} & ${splitWith} split it` : completion && actualPerson && actualPerson !== person?.name ? `${actualPerson} covered` : person ? null : "Shared Sunday";
-              return <button key={day} type="button" className={`${styles.day} ${styles[state]} ${day === selectedDate ? styles.selected : ""}`} disabled={saving} aria-pressed={day === selectedDate} aria-label={`${formatCalendarDate(day, { weekday: "long", month: "long", day: "numeric" })}, ${person?.name ?? "Shared duty"}, ${ready ? STATUS_LABELS[status] : data || !isSupabaseConfigured ? "Unavailable" : "Loading"}`} onClick={() => selectDay(day)}>
+              const wasSwapped = Boolean(person && defaultPerson && person.name !== defaultPerson.name);
+              const sublabel = completion && actualPerson && splitWith
+                ? `${actualPerson} & ${splitWith} split it`
+                : completion && actualPerson && actualPerson !== person?.name
+                  ? `${actualPerson} covered`
+                  : !completion && wasSwapped
+                    ? "Swapped"
+                    : person ? null : "Shared Sunday";
+              return <button key={day} type="button" className={`${styles.day} ${styles[state]} ${day === selectedDate ? styles.selected : ""}`} disabled={saving || swapping} aria-pressed={day === selectedDate} aria-label={`${formatCalendarDate(day, { weekday: "long", month: "long", day: "numeric" })}, ${person?.name ?? "Shared duty"}, ${ready ? STATUS_LABELS[status] : data || !isSupabaseConfigured ? "Unavailable" : "Loading"}`} onClick={() => selectDay(day)}>
                 <span className={styles.dayDate}><span>{formatCalendarDate(day, { weekday: "short" })}</span>{day === today && <span className={styles.todayPill}>TODAY</span>}</span>
                 <span className={styles.dayNumber}>{formatCalendarDate(day, { day: "numeric" })}</span>
                 <span className={styles.dayPerson}><Avatar name={person?.name} /><span>{person?.name ?? "Everyone"}{sublabel && <small>{sublabel}</small>}</span></span>
@@ -297,16 +385,82 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
           </div>
 
           <div className={styles.calendarFooter}><div className={styles.legend}><span><i className={styles.greenDot} /> Washed</span><span><i className={styles.redDot} /> Due / missed</span><span><i className={styles.greyDot} /> Upcoming</span></div><span>{ready ? <><strong>{washedCount} of 7</strong> days washed{dueCount > 0 && <> · {dueCount} awaiting a check-in</>}</> : isSupabaseConfigured && !data ? "Loading check-ins…" : "Connect to save check-ins."}</span></div>
+
+          {swaps.length > 0 && (
+            <div className={styles.swapsBar} aria-label="Swaps this week">
+              <span className={styles.swapsHeading}>Swaps this week</span>
+              <ul className={styles.swapsList}>
+                {swaps.map((swap) => {
+                  const locked = !isWeekOpen || completions.some((c) => c.performed_on === swap.day_a || c.performed_on === swap.day_b);
+                  const creator = nameOf(swap.created_by);
+                  return (
+                    <li key={swap.id} className={styles.swapChip}>
+                      <span>
+                        <strong>{formatCalendarDate(swap.day_a, { weekday: "short", month: "short", day: "numeric" })}</strong>
+                        {" ↔ "}
+                        <strong>{formatCalendarDate(swap.day_b, { weekday: "short", month: "short", day: "numeric" })}</strong>
+                        {creator && <small> · by {creator}</small>}
+                      </span>
+                      {!locked && (
+                        <button type="button" disabled={swapping || saving} onClick={() => void handleUndoSwap(swap)}>
+                          Undo
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </section>
 
         <div className={styles.notice} role="status" aria-live="polite">{notice}</div>
 
         {selectedDate && <section id="day-check-in" className={styles.checkIn} aria-labelledby="check-in-heading">
-          <div className={styles.checkInDetails}><h2 id="check-in-heading">{selectedCompletion ? "Clean sink." : isFuture ? "Upcoming shift." : "Done with the dishes?"}</h2><p className={styles.selectedDate}><HouseArt name="calendar" size={25} />{formatCalendarDate(selectedDate, { weekday: "long", month: "long", day: "numeric" })}</p><div className={styles.assignment}><Avatar name={assigned?.name} /><div><small>ASSIGNED TO</small><strong>{assigned?.name ?? "Everyone · shared Sunday"}</strong></div></div><p className={styles.privacyNote}><HouseArt name="camera" size={26} /> Photos are saved privately with each check-in for house members to view.</p></div>
+          <div className={styles.checkInDetails}>
+            <h2 id="check-in-heading">{selectedCompletion ? "Clean sink." : isFuture ? "Upcoming shift." : "Done with the dishes?"}</h2>
+            <p className={styles.selectedDate}><HouseArt name="calendar" size={25} />{formatCalendarDate(selectedDate, { weekday: "long", month: "long", day: "numeric" })}</p>
+            <div className={styles.assignment}>
+              <Avatar name={assigned?.name} />
+              <div>
+                <small>ASSIGNED TO</small>
+                <strong>{assigned?.name ?? "Everyone · shared Sunday"}</strong>
+                {assigned && defaultAssigned && assigned.name !== defaultAssigned.name && (
+                  <span className={styles.swappedMeta}>Swapped from {defaultAssigned.name}</span>
+                )}
+              </div>
+            </div>
+            {ready && isWeekOpen && assigned && !selectedCompletion && swapOptions.length > 0 && (
+              <form onSubmit={handleSwapDay} className={styles.swapBox}>
+                <label htmlFor="swap-target-day">Swap this day with</label>
+                <div className={styles.swapControls}>
+                  <select
+                    id="swap-target-day"
+                    value={swapTargetDay}
+                    disabled={swapping || saving || !data?.swapsAvailable}
+                    onChange={(event) => { setSwapTargetDay(event.target.value); setSwapError(null); }}
+                  >
+                    <option value="">Pick another day this week…</option>
+                    {swapOptions.map(({ day, person }) => (
+                      <option key={day} value={day}>
+                        {formatCalendarDate(day, { weekday: "short", month: "short", day: "numeric" })} · {person.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="submit" disabled={!swapTargetDay || swapping || saving || !data?.swapsAvailable}>
+                    {swapping ? "Swapping…" : "Swap"}
+                  </button>
+                </div>
+                {!data?.swapsAvailable && <small className={styles.swapHint}>Run <code>supabase/migrations/0015_dish_swaps.sql</code> to enable swaps.</small>}
+                {swapError && <p className={styles.formError} role="alert">{swapError}</p>}
+              </form>
+            )}
+            <p className={styles.privacyNote}><HouseArt name="camera" size={26} /> Photos are saved privately with each check-in for house members to view.</p>
+          </div>
 
           <div className={styles.checkInAction}>
             {selectedCompletion ? <div className={styles.completedPanel}>{!selectedCompletion.photo_path && <span className={styles.bigCheck}><HouseArt name="clean-sink" size={128} /></span>}<p>Washed by <strong>{completedBy}</strong></p><p className={styles.completionTime}>{new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: HOUSE_TIME_ZONE }).format(new Date(selectedCompletion.created_at))} · Toronto time</p><DishPhoto photoPath={selectedCompletion.photo_path} /><button type="button" className={`${styles.secondaryButton} ${styles.shareButton}`} onClick={() => setShareRequest({ day: selectedCompletion.performed_on, washer: completedBy, justCheckedIn: false, photo: null, photoPath: selectedCompletion.photo_path })}>Share to the group chat</button></div>
-              : isFuture ? <div className={styles.futurePanel}><HouseArt name="calendar" size={96} /><h3>Not open yet.</h3><p>Check-ins open on the day.</p><button type="button" className={styles.secondaryButton} onClick={() => changeWeek(0)}>Back to today </button></div>
+              : isFuture ? <div className={styles.futurePanel}><HouseArt name="calendar" size={96} /><h3>Not open yet.</h3><p>Check-ins open on the day. You can still swap this shift on the left.</p><button type="button" className={styles.secondaryButton} onClick={() => changeWeek(0)}>Back to today </button></div>
               : <form onSubmit={submitWash} className={styles.form}>
                 <div className={styles.formHeading}><h3>Check in</h3></div>
                 <div className={styles.signedInWasher}><Avatar name={member.name} /><div><strong>Checking in as {member.name}</strong>{assigned?.name !== member.name && <small>{assigned ? `Covering ${assigned.name}’s shift. You earn the points.` : "Taking the Sunday shift. You earn the points."}</small>}</div></div>

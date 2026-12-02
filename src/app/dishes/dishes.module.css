@@ -88,6 +88,22 @@
 .assignment .avatar { width: 38px; height: 38px; font-size: 11px; }
 .assignment small { display: block; font-size: 8px; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 4px; }
 .assignment strong { display: block; font-size: 12px; font-weight: 550; }
+.swappedMeta { display: block; font-size: 10px; color: #5e7457; margin-top: 3px; }
+.swapBox { margin-top: 22px; width: 100%; max-width: 330px; padding: 13px 14px; border: 1px solid #e0e5d5; border-radius: 10px; background: #f6f8ee; }
+.swapBox label { display: block; font-size: 10px; font-weight: 600; letter-spacing: .4px; color: #54644e; margin-bottom: 8px; }
+.swapControls { display: flex; gap: 8px; align-items: center; }
+.swapControls select { flex: 1; min-width: 0; font-size: 11px; border: 1px solid #d5dcc8; padding: 8px 10px; border-radius: 7px; background: #fffef9; color: var(--ink); }
+.swapControls button { flex-shrink: 0; padding: 8px 13px; border-radius: 7px; border: 1px solid #2f4d36; background: #2f4d36; color: #f8f9f1; font-size: 11px; font-weight: 550; }
+.swapControls button:hover:enabled { background: #3f6247; }
+.swapControls button:disabled { border-color: #d7dcd0; background: #e5e8dc; color: #8b9380; }
+.swapHint { display: block; font-size: 9px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+.swapsBar { margin-top: 12px; padding: 11px 14px; border: 1px solid #e2e6d8; border-radius: 10px; background: #f5f7ee; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.swapsHeading { font-size: 9px; font-weight: 650; letter-spacing: 1.2px; text-transform: uppercase; color: #5e6f57; }
+.swapsList { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+.swapChip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 7px; border: 1px solid #dce2cf; background: #fffef9; font-size: 11px; color: var(--ink); }
+.swapChip small { font-size: 10px; color: var(--muted); }
+.swapChip button { font-size: 10px; font-weight: 600; color: #8a4b3f; text-decoration: underline; text-underline-offset: 2px; }
+.swapChip button:disabled { opacity: .5; }
 .privacyNote { display: flex; align-items: flex-start; gap: 8px; max-width: 330px; font-size: 10px; line-height: 1.8; color: #808578; margin-top: auto; padding-top: 35px; }
 .checkInAction { border-left: 1px solid var(--line); padding: 28px 32px; }
 .form { display: flex; flex-direction: column; }
@@ -290,6 +306,9 @@
   .checkInDetails { padding: 22px 20px; }
   .checkInDetails h2 { font-size: 25px; }
   .checkInCopy { max-width: 100%; font-size: 13px; line-height: 1.65; }
+  .swapBox { max-width: 100%; }
+  .swapControls select { font-size: 16px; min-height: 44px; padding: 10px 12px; }
+  .swapControls button { min-height: 44px; padding: 10px 16px; font-size: 13px; }
   .privacyNote { max-width: 100%; padding-top: 18px; font-size: 11px; }
   .checkInAction { border-left: 0; border-top: 1px solid var(--line); padding: 22px 20px; }
   .form select, .partnerPicker select { font-size: 16px; min-height: 44px; padding: 10px 12px; }

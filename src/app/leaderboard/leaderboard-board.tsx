@@ -258,9 +258,9 @@ export function LeaderboardBoard({
               <span className={styles.rulePill}>+{DISH_POINTS.late} <span>late</span></span>
               <span className={styles.rulePill}>+{DISH_POINTS.splitOnTime} <span>split</span></span>
               <span className={styles.rulePill}>+{DISH_POINTS.splitLate} <span>split late</span></span>
-              <span className={`${styles.rulePill} ${styles.rulePillNeg}`}>−1 <span>missed</span></span>
+              <span className={`${styles.rulePill} ${styles.rulePillNeg}`}>−{DISH_POINTS.missedWeek} <span>missed wk</span></span>
             </div>
-            <p>Check in by 8am Toronto time the next morning. Covering a shift earns the washer the points.</p>
+            <p>Check in by 8am Toronto time the next morning. Do at least one wash a week (or swap days) to avoid −{DISH_POINTS.missedWeek}.</p>
           </Link>
 
           <Link href="/garbage" className={styles.ruleCard}>

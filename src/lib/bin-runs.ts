@@ -15,9 +15,9 @@ export const BINS: Record<BinKind, { label: string; icon: string }> = {
 
 /**
  * The overall house score: dish points (3 on time, 1 late, 2 / 1 each for a split
- * day, −1 missed), plus 2 per bin run, plus Garbage Day points (4 solo, 2 each
- * when split), minus 1 per guilty snipe (`snipes` comes from dish_snipe_deductions(),
- * already capped at 2 a day).
+ * day, −2 per missed week), plus 2 per bin run, plus Garbage Day points (4 solo,
+ * 2 each when split), minus 1 per guilty snipe (`snipes` comes from
+ * dish_snipe_deductions(), already capped at 2 a day).
  */
 export function buildHouseLeaderboard(
   roommates: Pick<Roommate, "id" | "name">[],
