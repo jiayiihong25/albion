@@ -98,7 +98,7 @@ export default async function Home() {
           <Link href="/dishes" className={styles.card}>
             <div className={styles.cardTop}>
               <div><h2>Dish duty<span>.</span></h2><p className={styles.cardCopy}>The weekly rotation. Check in with a photo of the clean sink.</p></div>
-              <HouseArt name="dishes" size={104} />
+              <HouseArt name="dishes" size={104} className={styles.cardArt} />
             </div>
             <div className={styles.status}>
               <span className={styles.avatarRow}><Avatar name={onDishes?.name} /></span>
@@ -110,7 +110,7 @@ export default async function Home() {
           <Link href="/garbage" className={styles.card}>
             <div className={styles.cardTop}>
               <div><h2>Bins &amp; curb<span>.</span></h2><p className={styles.cardCopy}>38 Albion St pickup schedule (put out the night before) plus daily kitchen bin runs.</p></div>
-              <span style={{ fontSize: 72, lineHeight: 1 }} aria-hidden="true">{liveGarbageNight ? "🚛" : "🗑️"}</span>
+              <span className={styles.binArt} aria-hidden="true">{liveGarbageNight ? "🚛" : "🗑️"}</span>
             </div>
             <div className={`${styles.status} ${liveGarbageNight ? styles.statusAmber : ""}`}>
               <span style={{ fontSize: 22 }} aria-hidden="true">{liveGarbageNight ? "🚛" : binsOut && binsOut.size >= 2 ? "✨" : "🍌"}</span>

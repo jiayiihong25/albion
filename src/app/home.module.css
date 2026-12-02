@@ -6,6 +6,7 @@
 .card h2 span { color: #71a26e; }
 .cardCopy { font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 380px; margin-top: 8px; }
 .status { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: #f2f5ea; border: 1px solid #e1e8d6; font-size: 12px; margin-top: auto; }
+.status > span:nth-child(2) { flex: 1; min-width: 0; }
 .status strong { display: block; font-weight: 600; font-size: 13px; }
 .status small { display: block; font-size: 10px; color: var(--muted); margin-top: 3px; }
 .statusAmber { background: #fbf2df; border-color: #eedcb5; }
@@ -14,6 +15,8 @@
 .eyebrow { font-size: 9px; letter-spacing: 1.7px; font-weight: 650; color: var(--muted); }
 
 /* A little static version of the fridge, door display and all. */
+.cardArt { width: 104px; height: 104px; flex-shrink: 0; }
+.binArt { font-size: 72px; line-height: 1; flex-shrink: 0; }
 .miniFridge { position: relative; flex-shrink: 0; width: 92px; height: 132px; padding: 5px; border-radius: 16px 16px 12px 12px; background: linear-gradient(165deg, #b5cba6, #8aa87b); box-shadow: inset 0 1px 0 #ffffff70, 0 16px 22px -16px #2f4d3690; display: flex; flex-direction: column; gap: 4px; }
 .miniFreezer, .miniDoor { position: relative; border-radius: 11px 11px 4px 4px; background: linear-gradient(160deg, #c2d6b5, #a3be94); }
 .miniFreezer { height: 34px; }
@@ -43,6 +46,8 @@
   .status strong { font-size: 13px; }
   .status small { font-size: 11px; }
   .go { font-size: 12px; }
+  .cardArt { width: 72px; height: 72px; }
+  .binArt { font-size: 52px; }
   .miniFridge { width: 72px; height: 104px; }
   .miniDisplay span { font-size: 14px; }
   .more { margin-top: 20px; padding: 18px; gap: 14px; }

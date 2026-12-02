@@ -65,18 +65,19 @@
 @media (max-width: 760px) {
   .toolbar { gap: 10px; }
   .tabs { width: 100%; }
-  .tabs button { flex: 1; justify-content: center; min-height: 42px; padding: 9px 8px; font-size: 13px; }
+  .tabs button { flex: 1; justify-content: center; min-height: 44px; padding: 8px 6px; font-size: 12px; white-space: nowrap; gap: 4px; }
   .toolbar > button { width: 100%; min-height: 44px; font-size: 13px; }
   .filters { gap: 8px; }
-  .filters button { padding: 8px 13px; min-height: 36px; font-size: 12px; }
+  .filters button { padding: 8px 14px; min-height: 44px; font-size: 13px; }
   .cards { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .actions button { min-height: 42px; font-size: 13px; }
+  .actions button { min-height: 44px; font-size: 13px; }
+  .actions[role="group"] button { flex: 1; }
   .personChip { min-height: 46px; padding: 8px 10px; font-size: 13px; }
   .note { font-size: 16px; }
   .banner { padding: 13px 15px; font-size: 13px; gap: 10px; flex-wrap: wrap; }
   .banner span:last-child { font-size: 12px; }
 }
 @media (max-width: 520px) {
-  .tabs button { padding: 9px 6px; font-size: 12px; }
+  .tabs button { padding: 8px 4px; font-size: 11px; gap: 3px; white-space: nowrap; }
   .people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

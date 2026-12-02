@@ -37,7 +37,7 @@ export function Sheet({ title, eyebrow, description, wide, onClose, children }: 
   }, []);
 
   return (
-    <motion.div className={styles.backdrop} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <motion.div className={styles.backdrop} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <motion.div ref={panel} role="dialog" aria-modal="true" aria-labelledby="sheet-title" className={`${styles.sheet} ${wide ? styles.wideSheet : ""}`}
         initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
         <div className={styles.grabber} aria-hidden="true" />

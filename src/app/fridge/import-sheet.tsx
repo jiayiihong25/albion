@@ -93,7 +93,9 @@ export function ImportSheet({ today, defaults, memberName, onClose, onSave }: {
       <ul className={styles.reviewRows}>
         {rows.map((row) => (
           <li key={row.key} className={styles.reviewRow} data-unmatched={!row.keyword && !row.edited && row.include} data-skipped={!row.include}>
-            <input type="checkbox" checked={row.include} onChange={(event) => update(row.key, { include: event.target.checked })} aria-label={`Include ${row.name}`} />
+            <label className={styles.reviewCheck}>
+              <input type="checkbox" checked={row.include} onChange={(event) => update(row.key, { include: event.target.checked })} aria-label={`Include ${row.name}`} />
+            </label>
             <span aria-hidden="true">{row.icon}</span>
             <span className={styles.reviewName}>
               <input className={styles.input} value={row.name} onChange={(event) => update(row.key, { name: event.target.value })} aria-label="Item name" />
