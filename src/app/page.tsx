@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireHouseMember } from "@/lib/house-member";
 import { createClient } from "@/lib/supabase/server";
-import { formatCalendarDate, houseDishDay, houseToday, scheduledRoommate } from "@/lib/dish-calendar";
+import { effectiveRoommate, formatCalendarDate, houseDishDay, houseToday, startOfWeek } from "@/lib/dish-calendar";
+import type { DishSwap } from "@/lib/types";
 import { freshness } from "@/lib/expiry";
 import { BIN_RUN_POINTS } from "@/lib/bin-runs";
 import { ALBION_COLLECTION_SCHEDULE, currentGarbageEvent, GARBAGE_DAY_POINTS, streamSummary, upcomingGarbageEvents } from "@/lib/garbage-day";
@@ -47,18 +48,32 @@ async function snipeInbox(): Promise<SnipeInbox> {
   return data ?? { to_clean: 0, to_vote: 0, clean_by: null };
 }
 
+/** Swaps for the current dish week. Empty before migration 0015. */
+async function weekDishSwaps(weekStart: string): Promise<Pick<DishSwap, "day_a" | "day_b">[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("dish_swaps")
+    .select("day_a,day_b")
+    .eq("week_start", weekStart)
+    .order("created_at")
+    .order("id");
+  return error ? [] : (data ?? []);
+}
+
 export default async function Home() {
   const member = await requireHouseMember("/");
   const today = houseToday();
-  const onDishes = scheduledRoommate(houseDishDay());
+  const dishDay = houseDishDay();
   const liveGarbageNight = currentGarbageEvent(ALBION_COLLECTION_SCHEDULE);
   const nextGarbageEvent = liveGarbageNight ?? upcomingGarbageEvents(ALBION_COLLECTION_SCHEDULE, new Date(), 1)[0] ?? null;
-  const [fridge, binsOut, sniped, tonightHelpers] = await Promise.all([
+  const [fridge, binsOut, sniped, tonightHelpers, swaps] = await Promise.all([
     fridgeStatus(today),
     binRunsToday(today),
     snipeInbox(),
     garbageNightCount(liveGarbageNight?.collection_on ?? null),
+    weekDishSwaps(startOfWeek(dishDay)),
   ]);
+  const onDishes = effectiveRoommate(dishDay, swaps);
   const binsLine = liveGarbageNight
     ? {
       title: tonightHelpers ? `Garbage night · ${tonightHelpers} checked in` : "Garbage night tonight!",

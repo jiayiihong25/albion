@@ -84,7 +84,11 @@ test("dishBreakdownSummary formats active dish counts cleanly", () => {
   );
   assert.equal(
     dishBreakdownSummary({ onTime: 4, late: 1, splitOnTime: 2, splitLate: 0, missed: 1 }),
-    "4 on time · 2 split · 1 late · 1 missed",
+    "4 on time · 2 split · 1 late · 1 missed week",
+  );
+  assert.equal(
+    dishBreakdownSummary({ onTime: 0, late: 0, splitOnTime: 0, splitLate: 0, missed: 2 }),
+    "2 missed weeks",
   );
 });
 

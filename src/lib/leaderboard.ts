@@ -17,7 +17,7 @@ export function dishBreakdownSummary(person: Pick<HouseLeaderboardRow, "onTime" 
   if (person.splitOnTime) parts.push(`${person.splitOnTime} split`);
   if (person.late) parts.push(`${person.late} late`);
   if (person.splitLate) parts.push(`${person.splitLate} split late`);
-  if (person.missed) parts.push(`${person.missed} missed`);
+  if (person.missed) parts.push(`${person.missed} missed ${person.missed === 1 ? "week" : "weeks"}`);
   return parts.length ? parts.join(" · ") : "No shifts yet";
 }
 

@@ -21,6 +21,15 @@ export type DishCompletion = {
   partner_id: string | null;
 };
 
+export type DishSwap = {
+  id: string;
+  week_start: string;
+  day_a: string;
+  day_b: string;
+  created_by: string;
+  created_at: string;
+};
+
 export type BinKind = "garbage" | "compost";
 
 export type BinRun = {

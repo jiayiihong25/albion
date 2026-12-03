@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
-const { addDays, buildDishLeaderboard, DISH_ROTATION, dishStatus, houseDishDay, houseToday, scheduledRoommate, startOfWeek, weekLabel } = require("../src/lib/dish-calendar.ts");
+const { addDays, buildDishLeaderboard, DISH_ROTATION, dishStatus, effectiveRoommate, houseDishDay, houseToday, resolveWeekSchedule, scheduledRoommate, startOfWeek, weekLabel } = require("../src/lib/dish-calendar.ts");
 
 test("the alphabetical rotation runs Monday–Saturday, with a shared Sunday", () => {
   const names = ["Alex", "Anson", "Brandon", "Jiayi", "Kevin", "Vincent"];
@@ -83,37 +83,41 @@ test("the leaderboard awards 3 until 8am Toronto the next morning and 1 after", 
   assert.equal(scores.find((person) => person.name === "Brandon").points, 0);
 });
 
-test("a shift still undone when its week closes costs the scheduled roommate a point", () => {
+test("skipping all dish check-ins in a closed week costs 2 points; doing any wash that week clears it", () => {
   const people = DISH_ROTATION.map((person) => ({ id: person.name.toLowerCase(), name: person.name }));
   const entries = [
-    // Kevin covers Alex's Monday, so Alex isn't docked.
+    // Kevin covers Alex's Monday, so Kevin did his part, but Alex did 0 washes all week -> Alex is docked -2.
     { performed_on: "2026-10-19", roommate_id: "kevin", created_at: "2026-10-19T23:00:00Z" },
-    // Anson checks in late but before Monday 8am, so the week counts it.
+    // Anson checks in late but before Monday 8am -> +1 late and week is cleared.
     { performed_on: "2026-10-20", roommate_id: "anson", created_at: "2026-10-26T11:59:59Z" },
-    // Jiayi's Thursday only gets checked in after the week closed: late points, still docked.
+    // Jiayi checks in after the week closed (Monday 8am) -> +1 late, still docked -2 (net -1).
     { performed_on: "2026-10-22", roommate_id: "jiayi", created_at: "2026-10-26T12:00:00Z" },
-    { performed_on: "2026-10-23", roommate_id: "kevin", created_at: "2026-10-23T23:00:00Z" },
-    { performed_on: "2026-10-24", roommate_id: "vincent", created_at: "2026-10-24T23:00:00Z" },
+    // Vincent washes Sunday (not his usual Saturday) -> +3 on time and week is cleared.
+    { performed_on: "2026-10-25", roommate_id: "vincent", created_at: "2026-10-25T23:00:00Z" },
   ];
   const before = buildDishLeaderboard(people, entries, new Date("2026-10-26T11:59:59Z"));
   assert.ok(before.every((person) => person.missed === 0));
   const after = buildDishLeaderboard(people, entries, new Date("2026-10-26T12:00:00Z"));
   const find = (name) => after.find((person) => person.name === name);
-  assert.equal(find("Alex").points, 0);
+  assert.equal(find("Alex").missed, 1);
+  assert.equal(find("Alex").points, -2);
   assert.equal(find("Brandon").missed, 1);
-  assert.equal(find("Brandon").points, -1);
+  assert.equal(find("Brandon").points, -2);
   assert.equal(find("Jiayi").missed, 1);
-  assert.equal(find("Jiayi").points, 0);
+  assert.equal(find("Jiayi").points, -1);
   assert.equal(find("Anson").missed, 0);
-  assert.equal(find("Kevin").points, 6);
-  assert.equal(after.at(-1).name, "Brandon");
+  assert.equal(find("Anson").points, 1);
+  assert.equal(find("Kevin").missed, 0);
+  assert.equal(find("Kevin").points, 3);
+  assert.equal(find("Vincent").missed, 0);
+  assert.equal(find("Vincent").points, 3);
 });
 
-test("missed shifts before scoring started never count", () => {
+test("missed weeks before scoring started never count", () => {
   const people = DISH_ROTATION.map((person) => ({ id: person.name.toLowerCase(), name: person.name }));
-  // Only the first scored week (Oct 19–25) has closed, so each shift is docked once, not for earlier weeks.
+  // Only the first scored week (Oct 19–25) has closed, so each person is docked once (-2), not for earlier weeks.
   const scores = buildDishLeaderboard(people, [], new Date("2026-10-26T12:00:00Z"));
-  assert.ok(scores.every((person) => person.missed === 1 && person.points === -1));
+  assert.ok(scores.every((person) => person.missed === 1 && person.points === -2));
   assert.ok(buildDishLeaderboard([], [], new Date("2026-11-30T12:00:00Z")).every((person) => person.points === 0));
 });
 
@@ -129,7 +133,7 @@ test("equal scores share a rank and sort alphabetically; covering credits the wa
   assert.equal(scores.find((person) => person.name === "Brandon").points, 0);
 });
 
-test("a split day gives both washers 2 on time or 1 late, and leaves solo days at 3 / 1", () => {
+test("a split day gives both washers 2 on time or 1 late, and clears the week for both", () => {
   const people = DISH_ROTATION.map((person) => ({ id: person.name.toLowerCase(), name: person.name }));
   const entries = [
     // Alex and Brandon split Monday on time.
@@ -146,7 +150,22 @@ test("a split day gives both washers 2 on time or 1 late, and leaves solo days a
   const alex = scores.find((person) => person.name === "Alex");
   assert.equal(alex.splitOnTime, 1);
   assert.equal(alex.onTime, 0);
-  // The split resolves Monday for the missed-shift check too.
+  // Both washer and partner contributed that week, so nobody is docked when the week closes.
   const later = buildDishLeaderboard(people, entries, new Date("2026-10-26T13:00:00Z"));
-  assert.equal(later.find((person) => person.name === "Alex").missed, 0);
+  assert.ok(later.every((person) => person.missed === 0));
+});
+
+test("resolveWeekSchedule and effectiveRoommate apply day swaps in order and leave Sunday shared", () => {
+  const week = "2026-10-19"; // Mon=Alex, Tue=Anson, Wed=Brandon, Thu=Jiayi, Fri=Kevin, Sat=Vincent
+  const swaps = [
+    { day_a: "2026-10-19", day_b: "2026-10-22" }, // Alex <-> Jiayi
+    { day_a: "2026-10-22", day_b: "2026-10-23" }, // Alex (now on Thu) <-> Kevin (Fri)
+  ];
+  const schedule = resolveWeekSchedule(week, swaps);
+  assert.equal(schedule.get("2026-10-19").name, "Jiayi");
+  assert.equal(schedule.get("2026-10-20").name, "Anson");
+  assert.equal(schedule.get("2026-10-22").name, "Kevin");
+  assert.equal(schedule.get("2026-10-23").name, "Alex");
+  assert.equal(effectiveRoommate("2026-10-19", swaps).name, "Jiayi");
+  assert.equal(effectiveRoommate("2026-10-25", swaps), null);
 });
