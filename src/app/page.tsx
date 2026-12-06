@@ -151,6 +151,15 @@ export default async function Home() {
           </Link>
         </div>
 
+        <Link href="/reminders" className={styles.more} style={{ textDecoration: "none" }}>
+          <span style={{ fontSize: 24 }} aria-hidden="true">🔔</span>
+          <span>
+            <strong>Phone reminders</strong>
+            Get iPhone notifications on your dish nights, garbage nights, and expiring fridge items.
+          </span>
+          <span className={styles.go} aria-hidden="true">Set up →</span>
+        </Link>
+
         <footer className={shell.footer}><span>House time · Toronto</span></footer>
       </div>
     </main>

@@ -66,6 +66,13 @@ A fun house management app for tracking dishes washed, fridge inventory, and mor
     adds `garbage_day_check_ins` and `submit_garbage_day_check_in`, and creates
     the private `garbage-day-photos` bucket. Safe to re-run.
 
+14. Apply `supabase/migrations/0016_push_reminders.sql` for Web Push PWA
+    reminders (`/reminders`). Generate VAPID keys with
+    `npx web-push generate-vapid-keys`, and set `NEXT_PUBLIC_VAPID_PUBLIC_KEY`,
+    `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `SUPABASE_SERVICE_ROLE_KEY`, and
+    `CRON_SECRET` in Vercel environment variables. `vercel.json` schedules a
+    daily evening cron at `/api/cron/reminders?slot=evening`. Safe to re-run.
+
 ### Running everything locally
 
 With Docker running, `npx supabase start` brings up a local Supabase on port

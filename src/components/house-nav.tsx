@@ -15,6 +15,7 @@ const SECTIONS = {
   snipes: "the snipes",
   fridge: "the fridge",
   leaderboard: "leaderboard",
+  reminders: "reminders",
 } as const;
 
 export type HouseSection = keyof typeof SECTIONS;
@@ -32,6 +33,7 @@ const NAV_ITEMS: {
   { id: "snipes", href: "/snipes", label: "Snipes", shortLabel: "Snipes", icon: { kind: "emoji", value: "📸" } },
   { id: "fridge", href: "/fridge", label: "The fridge", shortLabel: "Fridge", icon: { kind: "art", name: "fridge" } },
   { id: "leaderboard", href: "/leaderboard", label: "Leaderboard", shortLabel: "Leaderboard", icon: { kind: "art", name: "trophy" } },
+  { id: "reminders", href: "/reminders", label: "Reminders", shortLabel: "Alerts", icon: { kind: "emoji", value: "🔔" } },
 ];
 
 export function HouseNav({ member, section }: { member: Roommate; section: HouseSection }) {

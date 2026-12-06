@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -15,6 +15,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "House Tracker",
   description: "Dishes, fridge, and house tasks for the crew.",
+  appleWebApp: {
+    capable: true,
+    title: "Albion",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f8f8f2",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
