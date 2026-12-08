@@ -187,6 +187,42 @@ test("fridge expiry, pending snipes, morning last-call, and deduplication keys w
   assert.match(morning[0].title, /Last call/);
 });
 
+test("dish duty reminders pause during Winter Break (Dec 16–Jan 3) and Reading Week (Feb 15–21)", () => {
+  const baseInput = {
+    roommates: ROOMMATES,
+    swaps: [],
+    dishCompletedForDay: false,
+    garbageSchedule: [],
+    garbageCheckInCount: 0,
+    fridgeItems: [],
+    pendingSnipeTargets: [],
+  };
+
+  // Tue Dec 15 19:00 EST (2026-12-16T00:00:00Z): still a normal day -> Anson gets pinged.
+  const dec15Evening = planReminders({ ...baseInput, now: new Date("2026-12-16T00:00:00Z"), slot: "evening" });
+  assert.equal(dec15Evening.length, 1);
+  assert.equal(dec15Evening[0].roommateId, "r-anson");
+
+  // Wed Dec 16 19:00 EST (2026-12-17T00:00:00Z): first day of Winter Break -> no dish reminder.
+  assert.equal(planReminders({ ...baseInput, now: new Date("2026-12-17T00:00:00Z"), slot: "evening" }).length, 0);
+  // Thu Dec 17 7:00am EST (2026-12-17T12:00:00Z): morning last-call for Dec 16 -> paused.
+  assert.equal(planReminders({ ...baseInput, now: new Date("2026-12-17T12:00:00Z"), slot: "morning" }).length, 0);
+  // Sun Jan 3 19:00 EST (2027-01-04T00:00:00Z): last day of Winter Break (shared Sunday) -> paused.
+  assert.equal(planReminders({ ...baseInput, now: new Date("2027-01-04T00:00:00Z"), slot: "evening" }).length, 0);
+
+  // Mon Jan 4 19:00 EST (2027-01-05T00:00:00Z): back from break -> Alex gets pinged.
+  const jan4Evening = planReminders({ ...baseInput, now: new Date("2027-01-05T00:00:00Z"), slot: "evening" });
+  assert.equal(jan4Evening.length, 1);
+  assert.equal(jan4Evening[0].roommateId, "r-alex");
+
+  // Mon Feb 15 19:00 EST (2027-02-16T00:00:00Z): Reading Week -> paused.
+  assert.equal(planReminders({ ...baseInput, now: new Date("2027-02-16T00:00:00Z"), slot: "evening" }).length, 0);
+  // Mon Feb 22 19:00 EST (2027-02-23T00:00:00Z): back from Reading Week -> Alex gets pinged.
+  const feb22Evening = planReminders({ ...baseInput, now: new Date("2027-02-23T00:00:00Z"), slot: "evening" });
+  assert.equal(feb22Evening.length, 1);
+  assert.equal(feb22Evening[0].roommateId, "r-alex");
+});
+
 // ── Migration & RLS tests in PGlite ──────────────────────────────────────────
 
 const db = new PGlite();

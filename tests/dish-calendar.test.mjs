@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
-const { addDays, buildDishLeaderboard, DISH_ROTATION, dishStatus, effectiveRoommate, houseDishDay, houseToday, resolveWeekSchedule, scheduledRoommate, startOfWeek, weekLabel } = require("../src/lib/dish-calendar.ts");
+const { addDays, breakForDay, breakForWeek, buildDishLeaderboard, DISH_ROTATION, dishStatus, effectiveRoommate, houseDishDay, houseToday, resolveWeekSchedule, scheduledRoommate, startOfWeek, weekLabel } = require("../src/lib/dish-calendar.ts");
 
 test("the alphabetical rotation runs Monday–Saturday, with a shared Sunday", () => {
   const names = ["Alex", "Anson", "Brandon", "Jiayi", "Kevin", "Vincent"];
@@ -168,4 +168,59 @@ test("resolveWeekSchedule and effectiveRoommate apply day swaps in order and lea
   assert.equal(schedule.get("2026-10-23").name, "Alex");
   assert.equal(effectiveRoommate("2026-10-19", swaps).name, "Jiayi");
   assert.equal(effectiveRoommate("2026-10-25", swaps), null);
+});
+
+test("breakForDay and breakForWeek cover Winter Break (Dec 16–Jan 3) and Reading Week (Feb 15–21)", () => {
+  assert.equal(breakForDay("2026-12-15"), null);
+  assert.equal(breakForDay("2026-12-16")?.label, "Winter Break");
+  assert.equal(breakForDay("2027-01-03")?.label, "Winter Break");
+  assert.equal(breakForDay("2027-01-04"), null);
+  assert.equal(breakForDay("2027-02-14"), null);
+  assert.equal(breakForDay("2027-02-15")?.label, "Reading Week");
+  assert.equal(breakForDay("2027-02-21")?.label, "Reading Week");
+  assert.equal(breakForDay("2027-02-22"), null);
+
+  // Week-level overlap exempts the partial week Dec 14–20 as well as Dec 21–27, Dec 28–Jan 3, and Feb 15–21.
+  assert.equal(breakForWeek("2026-12-07"), null);
+  assert.equal(breakForWeek("2026-12-14")?.label, "Winter Break");
+  assert.equal(breakForWeek("2026-12-21")?.label, "Winter Break");
+  assert.equal(breakForWeek("2026-12-28")?.label, "Winter Break");
+  assert.equal(breakForWeek("2027-01-04"), null);
+  assert.equal(breakForWeek("2027-02-08"), null);
+  assert.equal(breakForWeek("2027-02-15")?.label, "Reading Week");
+  assert.equal(breakForWeek("2027-02-22"), null);
+});
+
+test("no one is docked during Winter Break or Reading Week, while washes during break still earn points", () => {
+  const people = DISH_ROTATION.map((person) => ({ id: person.name.toLowerCase(), name: person.name }));
+  // Closed weeks from Oct 19 through Dec 13 = 8 normal weeks (Oct 19, Oct 26, Nov 2, Nov 9, Nov 16, Nov 23, Nov 30, Dec 7).
+  const beforeBreak = buildDishLeaderboard(people, [], new Date("2026-12-14T13:00:00Z"));
+  assert.ok(beforeBreak.every((person) => person.missed === 8));
+
+  // After all three Winter Break weeks close (Mon Jan 4 8am EST = 13:00Z), missed count is STILL 8.
+  const afterWinterBreak = buildDishLeaderboard(people, [], new Date("2027-01-04T13:00:00Z"));
+  assert.ok(afterWinterBreak.every((person) => person.missed === 8));
+
+  // Washes completed during Winter Break still earn full points.
+  const withBreakWash = buildDishLeaderboard(
+    people,
+    [
+      { performed_on: "2026-12-23", roommate_id: "alex", created_at: "2026-12-23T23:00:00Z" },
+      { performed_on: "2027-02-17", roommate_id: "anson", partner_id: "brandon", created_at: "2027-02-17T23:00:00Z" },
+    ],
+    new Date("2027-02-22T13:00:00Z"),
+  );
+  // Normal closed weeks Oct 19..Feb 21: 8 (before winter) + 6 (Jan 4, 11, 18, 25, Feb 1, 8) = 14.
+  // Winter Break (3 weeks) and Reading Week (1 week) are all skipped.
+  const find = (name) => withBreakWash.find((person) => person.name === name);
+  assert.equal(find("Alex").missed, 14);
+  assert.equal(find("Alex").onTime, 1);
+  assert.equal(find("Alex").points, 3 - 14 * 2);
+  assert.equal(find("Anson").missed, 14);
+  assert.equal(find("Anson").splitOnTime, 1);
+  assert.equal(find("Anson").points, 2 - 14 * 2);
+  assert.equal(find("Brandon").missed, 14);
+  assert.equal(find("Brandon").points, 2 - 14 * 2);
+  assert.equal(find("Kevin").missed, 14);
+  assert.equal(find("Kevin").points, -14 * 2);
 });

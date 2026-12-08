@@ -1,5 +1,5 @@
 import type { DishSwap, FridgeItem, GarbageCollectionDay, Roommate } from "./types";
-import { effectiveRoommate, houseDishDay, houseToday } from "./dish-calendar.ts";
+import { breakForDay, effectiveRoommate, houseDishDay, houseToday } from "./dish-calendar.ts";
 import { ALBION_COLLECTION_SCHEDULE, currentGarbageEvent, streamSummary } from "./garbage-day.ts";
 import { freshness } from "./expiry.ts";
 
@@ -79,8 +79,8 @@ export function planReminders(input: PlanRemindersInput): PlannedReminder[] {
     if (!alreadySent.has(reminder.key)) planned.push(reminder);
   };
 
-  // 1. Dish duty reminder (respecting same-week swaps)
-  if (!input.dishCompletedForDay) {
+  // 1. Dish duty reminder (respecting same-week swaps; paused during house breaks)
+  if (!input.dishCompletedForDay && !breakForDay(dishDay)) {
     const assigned = effectiveRoommate(dishDay, input.swaps);
     if (assigned) {
       const target = input.roommates.find((r) => r.name === assigned.name);

@@ -64,6 +64,9 @@
 .done { background: #e9f1e5; border-color: #d4e1ce; color: #3e6c39; }
 .due, .missed { background: #faf0eb; border-color: #ecd7ce; color: #985145; }
 .upcoming, .unavailable { background: #efefea; color: #777d71; }
+.onBreak { background: #edf3f5; border-color: #d4e1e6; color: #4a6b77; }
+.breakBanner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; background: #edf3f5; border: 1px solid #d4e1e6; color: #3d5d69; border-radius: 10px; padding: 11px 15px; margin-bottom: 14px; font-size: 11px; line-height: 1.5; }
+.breakBanner strong { font-size: 11px; font-weight: 650; letter-spacing: .2px; }
 .calendarFooter { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0 6px; color: var(--muted); font-size: 10px; line-height: 1.6; }
 .calendarFooter strong { font-weight: 600; color: var(--ink); }
 .legend { display: flex; flex-wrap: wrap; gap: 18px; }

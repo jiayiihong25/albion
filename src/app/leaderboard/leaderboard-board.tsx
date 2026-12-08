@@ -260,7 +260,7 @@ export function LeaderboardBoard({
               <span className={styles.rulePill}>+{DISH_POINTS.splitLate} <span>split late</span></span>
               <span className={`${styles.rulePill} ${styles.rulePillNeg}`}>−{DISH_POINTS.missedWeek} <span>missed wk</span></span>
             </div>
-            <p>Check in by 8am Toronto time the next morning. Do at least one wash a week (or swap days) to avoid −{DISH_POINTS.missedWeek}.</p>
+            <p>Check in by 8am Toronto time the next morning. Do at least one wash a week (or swap days) to avoid −{DISH_POINTS.missedWeek}. Paused for Winter Break (Dec 16–Jan 3) and Reading Week (Feb 15–21) — washes still earn points.</p>
           </Link>
 
           <Link href="/garbage" className={styles.ruleCard}>

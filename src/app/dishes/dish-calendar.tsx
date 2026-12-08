@@ -6,7 +6,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { DishCompletion, DishSwap, Roommate } from "@/lib/types";
 import {
-  addDays, calendarDate, DISH_POINTS, DISH_ROTATION, dishStatus, effectiveRoommate, formatCalendarDate, HOUSE_TIME_ZONE,
+  addDays, breakForDay, breakForWeek, calendarDate, DISH_POINTS, DISH_ROTATION, dishStatus, effectiveRoommate, formatCalendarDate, HOUSE_TIME_ZONE,
   houseDishDay, houseToday, resolveWeekSchedule, scheduledRoommate, startOfWeek, weekLabel,
 } from "@/lib/dish-calendar";
 import styles from "./dishes.module.css";
@@ -88,8 +88,11 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
   // An early riser can still check in for the calendar day before the 8am rollover.
   const isFuture = selectedDate > calendarToday;
   const isWeekOpen = Boolean(week && openWeek && week >= openWeek);
+  const todayBreak = today ? breakForDay(today) : null;
+  const weekBreak = week ? breakForWeek(week) : null;
+  const selectedBreak = selectedDate ? breakForDay(selectedDate) : null;
   const washedCount = completions.length;
-  const dueCount = ready ? days.filter((day) => day <= today && !completions.some((entry) => entry.performed_on === day)).length : 0;
+  const dueCount = ready ? days.filter((day) => day <= today && !breakForDay(day) && !completions.some((entry) => entry.performed_on === day)).length : 0;
   const isThisWeek = weekOffset === 0;
   const todayPerson = today ? effectiveRoommate(today, isThisWeek ? swaps : todaySwaps) : null;
   const todayComplete = completions.some((entry) => entry.performed_on === today);
@@ -339,7 +342,7 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
         </header>
 
         <section className={styles.todayBanner} aria-label="Today’s dish duty">
-          <div className={styles.todayIntro}><HouseArt name="dishes" size={84} className={styles.todayArt} /><div><p className={styles.smallLabel}>ON THE ROSTER TODAY</p><h2>{today ? todayComplete ? "All clean for today." : todayPerson ? `${todayPerson.name}, you’re up.` : "Shared Sunday." : "Loading…"}</h2>{today && <p>{formatCalendarDate(today, { weekday: "long", month: "long", day: "numeric" })}{!todayComplete && !todayPerson ? " · Anyone can take this one" : ""}</p>}</div></div>
+          <div className={styles.todayIntro}><HouseArt name="dishes" size={84} className={styles.todayArt} /><div><p className={styles.smallLabel}>{todayBreak && !todayComplete ? todayBreak.label.toUpperCase() : "ON THE ROSTER TODAY"}</p><h2>{today ? todayComplete ? "All clean for today." : todayBreak ? `${todayBreak.label} — no points docked.` : todayPerson ? `${todayPerson.name}, you’re up.` : "Shared Sunday." : "Loading…"}</h2>{today && <p>{formatCalendarDate(today, { weekday: "long", month: "long", day: "numeric" })}{!todayComplete && todayBreak ? " · Washes still earn points" : !todayComplete && !todayPerson ? " · Anyone can take this one" : ""}</p>}</div></div>
           <div className={styles.bannerActions}>
             <button type="button" className={styles.bannerButton} disabled={!today || saving} onClick={() => { changeWeek(0); scrollToCheckIn(); }}>Today’s check-in </button>
             <button type="button" className={styles.bannerButton} disabled={!weekData?.roommates.length} onClick={() => setSniping(true)}>📸 Snipe</button>
@@ -354,6 +357,13 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
             <div className={styles.weekControls}><button type="button" aria-label="Previous week" disabled={!today || saving || swapping} onClick={() => changeWeek(weekOffset - 1)}><span>Prev</span></button><button type="button" className={styles.thisWeek} disabled={!today || saving || swapping || isThisWeek} onClick={() => changeWeek(0)}>This week</button><button type="button" aria-label="Next week" disabled={!today || saving || swapping} onClick={() => changeWeek(weekOffset + 1)}><span>Next</span></button></div>
           </div>
 
+          {weekBreak && (
+            <div className={styles.breakBanner} role="status">
+              <strong>{weekBreak.label}</strong>
+              <span>{formatCalendarDate(weekBreak.start, { month: "short", day: "numeric" })} – {formatCalendarDate(weekBreak.end, { month: "short", day: "numeric" })} · No −{DISH_POINTS.missedWeek} weekly deduction this week. Washes still earn points.</span>
+            </div>
+          )}
+
           {!isSupabaseConfigured ? <div className={styles.errorBanner} role="status"><strong>Connect the house calendar</strong><p>Add your Supabase URL and public key to <code>.env.local</code>, then restart the dev server.</p></div>
             : data?.needsMigration ? <div className={styles.errorBanner} role="status"><strong>One quick setup step</strong><p>Run <code>supabase/migrations/{data.needsMigration}</code> in your project’s Supabase SQL editor to finish setting up the calendar.</p><button type="button" onClick={() => { setWeekData(null); setReload((value) => value + 1); }}>I’ve run it — reconnect</button></div>
             : data?.error ? <div className={styles.errorBanner} role="alert"><strong>The calendar couldn’t load</strong><p>{data.error}</p><button type="button" onClick={() => { setWeekData(null); setReload((value) => value + 1); }}>Try again</button></div> : null}
@@ -363,8 +373,11 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
               const defaultPerson = scheduledRoommate(day);
               const person = weekSchedule.get(day) ?? null;
               const completion = completions.find((entry) => entry.performed_on === day);
+              const dayBreak = breakForDay(day);
               const status = dishStatus(day, today, Boolean(completion));
-              const state = ready ? status : "unavailable";
+              const isBreakUnwashed = Boolean(dayBreak && !completion);
+              const state = !ready ? "unavailable" : isBreakUnwashed ? "onBreak" : status;
+              const statusLabel = isBreakUnwashed ? "Break" : STATUS_LABELS[status];
               const actualPerson = completion ? nameOf(completion.roommate_id) : null;
               const splitWith = completion ? nameOf(completion.partner_id) : null;
               const wasSwapped = Boolean(person && defaultPerson && person.name !== defaultPerson.name);
@@ -375,11 +388,11 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
                   : !completion && wasSwapped
                     ? "Swapped"
                     : person ? null : "Shared Sunday";
-              return <button key={day} type="button" className={`${styles.day} ${styles[state]} ${day === selectedDate ? styles.selected : ""}`} disabled={saving || swapping} aria-pressed={day === selectedDate} aria-label={`${formatCalendarDate(day, { weekday: "long", month: "long", day: "numeric" })}, ${person?.name ?? "Shared duty"}, ${ready ? STATUS_LABELS[status] : data || !isSupabaseConfigured ? "Unavailable" : "Loading"}`} onClick={() => selectDay(day)}>
+              return <button key={day} type="button" className={`${styles.day} ${styles[state]} ${day === selectedDate ? styles.selected : ""}`} disabled={saving || swapping} aria-pressed={day === selectedDate} aria-label={`${formatCalendarDate(day, { weekday: "long", month: "long", day: "numeric" })}, ${person?.name ?? "Shared duty"}, ${ready ? statusLabel : data || !isSupabaseConfigured ? "Unavailable" : "Loading"}`} onClick={() => selectDay(day)}>
                 <span className={styles.dayDate}><span>{formatCalendarDate(day, { weekday: "short" })}</span>{day === today && <span className={styles.todayPill}>TODAY</span>}</span>
                 <span className={styles.dayNumber}>{formatCalendarDate(day, { day: "numeric" })}</span>
                 <span className={styles.dayPerson}><Avatar name={person?.name} /><span>{person?.name ?? "Everyone"}{sublabel && <small>{sublabel}</small>}</span></span>
-                <span className={styles.status}><span className={styles.statusDot} />{ready ? STATUS_LABELS[status] : data || !isSupabaseConfigured ? "Not connected" : "Loading…"}</span>
+                <span className={styles.status}><span className={styles.statusDot} />{ready ? statusLabel : data || !isSupabaseConfigured ? "Not connected" : "Loading…"}</span>
               </button>;
             })}
           </div>
@@ -427,6 +440,9 @@ export default function DishCalendar({ member, initialDay }: { member: Roommate;
                 <strong>{assigned?.name ?? "Everyone · shared Sunday"}</strong>
                 {assigned && defaultAssigned && assigned.name !== defaultAssigned.name && (
                   <span className={styles.swappedMeta}>Swapped from {defaultAssigned.name}</span>
+                )}
+                {selectedBreak && !selectedCompletion && (
+                  <span className={styles.swappedMeta}>{selectedBreak.label} · optional (washes still earn points)</span>
                 )}
               </div>
             </div>

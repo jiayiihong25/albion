@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireHouseMember } from "@/lib/house-member";
 import { createClient } from "@/lib/supabase/server";
-import { effectiveRoommate, formatCalendarDate, houseDishDay, houseToday, startOfWeek } from "@/lib/dish-calendar";
+import { breakForDay, effectiveRoommate, formatCalendarDate, houseDishDay, houseToday, startOfWeek } from "@/lib/dish-calendar";
 import type { DishSwap } from "@/lib/types";
 import { freshness } from "@/lib/expiry";
 import { BIN_RUN_POINTS } from "@/lib/bin-runs";
@@ -74,6 +74,7 @@ export default async function Home() {
     weekDishSwaps(startOfWeek(dishDay)),
   ]);
   const onDishes = effectiveRoommate(dishDay, swaps);
+  const todayBreak = breakForDay(dishDay);
   const binsLine = liveGarbageNight
     ? {
       title: tonightHelpers ? `Garbage night · ${tonightHelpers} checked in` : "Garbage night tonight!",
@@ -116,8 +117,8 @@ export default async function Home() {
               <HouseArt name="dishes" size={104} className={styles.cardArt} />
             </div>
             <div className={styles.status}>
-              <span className={styles.avatarRow}><Avatar name={onDishes?.name} /></span>
-              <span><strong>{onDishes ? onDishes.name === member.name ? "You’re up today" : `${onDishes.name}’s on today` : "Shared Sunday"}</strong>{!onDishes && <small>Anyone can take this one</small>}</span>
+              <span className={styles.avatarRow}><Avatar name={todayBreak ? undefined : onDishes?.name} /></span>
+              <span><strong>{todayBreak ? todayBreak.label : onDishes ? onDishes.name === member.name ? "You’re up today" : `${onDishes.name}’s on today` : "Shared Sunday"}</strong>{todayBreak ? <small>No points docked · washes still count</small> : !onDishes && <small>Anyone can take this one</small>}</span>
               <span className={styles.go} aria-hidden="true">→</span>
             </div>
           </Link>

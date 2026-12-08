@@ -18,6 +18,35 @@ export type RotationPerson = (typeof DISH_ROTATION)[number];
 /** The first week the leaderboard scores; missed weeks before this never count. */
 export const DISH_SCORING_STARTS = "2026-10-19";
 
+export type HouseBreak = {
+  readonly label: string;
+  /** Inclusive YYYY-MM-DD start date in Toronto time. */
+  readonly start: string;
+  /** Inclusive YYYY-MM-DD end date in Toronto time. */
+  readonly end: string;
+};
+
+/**
+ * House breaks where no one is docked the −2 weekly missed-dish deduction
+ * (and dish duty push reminders pause). Washes completed during a break still earn points.
+ */
+export const DISH_BREAKS: readonly HouseBreak[] = [
+  { label: "Winter Break", start: "2026-12-16", end: "2027-01-03" },
+  { label: "Reading Week", start: "2027-02-15", end: "2027-02-21" },
+];
+
+/** Returns the active house break for a YYYY-MM-DD dish day, if any. */
+export function breakForDay(date: string): HouseBreak | null {
+  return DISH_BREAKS.find((entry) => date >= entry.start && date <= entry.end) ?? null;
+}
+
+/** Returns the house break overlapping the Mon–Sun week containing `date`, if any. */
+export function breakForWeek(date: string): HouseBreak | null {
+  const monday = startOfWeek(date);
+  const sunday = addDays(monday, 6);
+  return DISH_BREAKS.find((entry) => monday <= entry.end && sunday >= entry.start) ?? null;
+}
+
 export type DishStatus = "done" | "due" | "missed" | "upcoming";
 
 export const DISH_POINTS = { onTime: 3, late: 1, splitOnTime: 2, splitLate: 1, missedWeek: 2 } as const;
@@ -58,7 +87,7 @@ export function buildDishLeaderboard(roommates: Pick<Roommate, "id" | "name">[],
 /**
  * A closed week (ending 8am the Monday after) where a roommate didn't complete at
  * least one dish check-in (solo, covering, swapped, Sunday, or split partner)
- * costs them 2 points.
+ * costs them 2 points. Weeks overlapping a house break are skipped.
  */
 function missedWeeks(
   roommates: Pick<Roommate, "id" | "name">[],
@@ -69,6 +98,7 @@ function missedWeeks(
   const openWeek = startOfWeek(houseDishDay(now));
   const roommateByName = new Map(roommates.map((r) => [r.name, r.id]));
   for (let week = DISH_SCORING_STARTS; week < openWeek; week = addDays(week, 7)) {
+    if (breakForWeek(week)) continue;
     const sunday = addDays(week, 6);
     for (const person of DISH_ROTATION) {
       const roommateId = roommateByName.get(person.name);
